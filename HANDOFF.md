@@ -59,7 +59,7 @@ src/
 
 Tareas 1–6 y B hechas (ver registro). Pendiente:
 
-**Fase 1 — funcional** (hecha; requiere re-publicar `firestore.rules`)
+**Fase 1 — funcional** (hecha; reglas publicadas 2026-12-06)
 - 1a. Selector de día (últimos 7) en Hoy: meals/workouts/resumen por día seleccionado; `todayStr` se recalcula (corrige bug de medianoche).
 - 1b. Editar comida (nombre/kcal/macros/tiempo). Reglas: `update` en meals con `validMeal()` y `date` inmutable.
 - 1c. Recientes: últimas comidas distintas, repetir con 1 toque en el día/tiempo activo.
