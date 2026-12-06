@@ -1,13 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
-import { X, Plus, Check } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { X, Plus, Check, ScanLine } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Chip } from '../ui/Chip';
 import { Alert } from '../ui/Alert';
 import { ManualEntry } from './ManualEntry';
+import { BarcodeScanner } from './BarcodeScanner';
 import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../../lib/limits';
 import { filterByName, parseQuickKcal, scalePortion } from '../../lib/addSearch';
+import { parseBarcode, canScan, searchOff, fetchOffProduct, offKey } from '../../lib/off';
 
 const MAX_ROWS = 8;
 const PORTIONS = [0.5, 1.5, 2];
@@ -91,6 +93,22 @@ function MealRow({ meal, onAdd }) {
   );
 }
 
+// Fila de alimento por 100 g (USDA / OFF)
+function FoodRow({ food, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(food)}
+      className="block w-full text-left py-3 hover:text-accent transition-colors"
+    >
+      <p className="text-sm">{food.name}</p>
+      <p className="num text-xs text-mute">
+        100g = {Math.round(food.calories)} kcal · P {food.protein.toFixed(1)} · C {food.carbs.toFixed(1)} · G {food.fats.toFixed(1)}
+      </p>
+    </button>
+  );
+}
+
 function Section({ title, children }) {
   return (
     <section>
@@ -112,11 +130,18 @@ function SheetBody() {
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const lastQ = useRef(null);
+  const [off, setOff] = useState({ k: '', foods: [], error: '' });
+  const offCache = useRef(new Map());
+  const offCtrl = useRef(null);
+  const [scanning, setScanning] = useState(false);
+  const [bc, setBc] = useState(null); // { code, loading?, error? } | null
 
   const query = q.trim();
   const quick = parseQuickKcal(query);
   const onlyDigits = /^\d+$/.test(query);
   const needsUsda = query.length >= 3 && !onlyDigits;
+  const barcode = parseBarcode(query);
+  const offKeyNow = offKey(query);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && closeAdd();
@@ -140,6 +165,49 @@ function SheetBody() {
     const t = setTimeout(() => runUsda(query), 400);
     return () => clearTimeout(t);
   }, [query, needsUsda]);
+
+  // OFF limita ~10 peticiones/min: pausa de 1 s, caché por query y se cancela la petición vieja
+  const runOff = async (text) => {
+    const k = offKey(text);
+    offCtrl.current?.abort();
+    const hit = offCache.current.get(k);
+    if (hit) return setOff({ k, ...hit });
+    const ctrl = new AbortController();
+    offCtrl.current = ctrl;
+    try {
+      const foods = await searchOff(text, ctrl.signal);
+      offCache.current.set(k, { foods, error: '' });
+      setOff({ k, foods, error: '' });
+    } catch (err) {
+      if (err.name !== 'AbortError') setOff({ k, foods: [], error: err.message });
+    }
+  };
+
+  useEffect(() => {
+    if (!needsUsda) return;
+    const t = setTimeout(() => runOff(query), 1000);
+    return () => clearTimeout(t);
+  }, [query, needsUsda]);
+
+  useEffect(() => () => offCtrl.current?.abort(), []);
+
+  const lookupBarcode = async (code) => {
+    setScanning(false);
+    setBc({ code, loading: true });
+    offCtrl.current?.abort();
+    const ctrl = new AbortController();
+    offCtrl.current = ctrl;
+    try {
+      const food = await fetchOffProduct(code, ctrl.signal);
+      if (!food) return setBc({ code, error: 'Producto no encontrado.' });
+      setBc(null);
+      setGrams(100);
+      setSelectedFood(food);
+    } catch (err) {
+      if (err.name !== 'AbortError') setBc({ code, error: err.message });
+    }
+  };
+  const onDetect = useCallback((code) => lookupBarcode(code), []);
 
   const finish = (name) => {
     setDone(name);
@@ -167,8 +235,12 @@ function SheetBody() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (quick) addQuick();
-    else if (needsUsda) runUsda(query);
+    if (barcode) lookupBarcode(barcode);
+    else if (quick) addQuick();
+    else if (needsUsda) {
+      runUsda(query);
+      runOff(query);
+    }
   };
 
   const onConfirmFood = () => {
@@ -183,6 +255,8 @@ function SheetBody() {
   const mine = filterByName(presets, query).slice(0, MAX_ROWS);
   const usdaLoading = needsUsda && usda.q !== query;
   const usdaHere = needsUsda && usda.q === query;
+  const offLoading = needsUsda && off.k !== offKeyNow;
+  const offHere = needsUsda && off.k === offKeyNow;
   const noLocal = query && !recents.length && !mine.length;
 
   const computed = selectedFood && calculateMacros(selectedFood, grams);
@@ -266,11 +340,40 @@ function SheetBody() {
                     type="text"
                     placeholder="Busca o escribe kcal (ej. 350)"
                     value={q}
-                    onChange={(e) => setQ(e.target.value)}
+                    onChange={(e) => {
+                      setQ(e.target.value);
+                      setBc(null);
+                    }}
                     className="w-full bg-bg"
                     aria-label="Buscar comida"
                   />
                 </form>
+
+                {canScan() && (
+                  <Button variant="secondary" className="w-full" onClick={() => setScanning((v) => !v)}>
+                    <ScanLine size={16} /> {scanning ? 'Cancelar escaneo' : 'Escanear'}
+                  </Button>
+                )}
+                {scanning && <BarcodeScanner onDetect={onDetect} />}
+
+                {barcode && (
+                  <button
+                    type="button"
+                    onClick={() => lookupBarcode(barcode)}
+                    className="w-full text-left border border-accent text-accent rounded-md px-3 min-h-11 text-sm num"
+                  >
+                    Buscar código {barcode}
+                  </button>
+                )}
+                {bc?.loading && <p className="text-xs text-mute">Buscando código {bc.code}...</p>}
+                {bc?.error && (
+                  <Alert tone="error">
+                    {bc.error}{' '}
+                    <button type="button" className="underline" onClick={() => setManual(true)}>
+                      Entrada manual
+                    </button>
+                  </Alert>
+                )}
 
                 {quick && (
                   <button
@@ -281,7 +384,7 @@ function SheetBody() {
                     Añadir {quick} kcal
                   </button>
                 )}
-                {onlyDigits && !quick && (
+                {onlyDigits && !quick && !barcode && (
                   <p className="text-xs text-mute">Escribe entre 1 y {MAX_KCAL} kcal.</p>
                 )}
 
@@ -303,20 +406,18 @@ function SheetBody() {
                     {usdaHere && !usda.error && usda.foods.length === 0 && (
                       <p className="text-xs text-mute py-3">Sin resultados. Prueba con otro término en inglés.</p>
                     )}
-                    {usdaHere &&
-                      usda.foods.map((food) => (
-                        <button
-                          key={food.id}
-                          type="button"
-                          onClick={() => setSelectedFood(food)}
-                          className="block w-full text-left py-3 hover:text-accent transition-colors"
-                        >
-                          <p className="text-sm">{food.name}</p>
-                          <p className="num text-xs text-mute">
-                            100g = {Math.round(food.calories)} kcal · P {food.protein.toFixed(1)} · C {food.carbs.toFixed(1)} · G {food.fats.toFixed(1)}
-                          </p>
-                        </button>
-                      ))}
+                    {usdaHere && usda.foods.map((food) => <FoodRow key={food.id} food={food} onSelect={setSelectedFood} />)}
+                  </Section>
+                )}
+
+                {needsUsda && (
+                  <Section title="Open Food Facts (por 100 g)">
+                    {offLoading && <p className="text-xs text-mute py-3">Buscando en Open Food Facts...</p>}
+                    {offHere && off.error && <Alert tone="error">{off.error}</Alert>}
+                    {offHere && !off.error && off.foods.length === 0 && (
+                      <p className="text-xs text-mute py-3">Sin resultados en Open Food Facts.</p>
+                    )}
+                    {offHere && off.foods.map((food) => <FoodRow key={food.id} food={food} onSelect={setSelectedFood} />)}
                   </Section>
                 )}
 
