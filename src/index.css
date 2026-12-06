@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0b0c;
+  --color-surface: #141416;
+  --color-line: #26262a;
+  --color-fg: #ededed;
+  --color-mute: #8a8a8f;
+  --color-accent: #ff6b2c;
+  --color-danger: #ff4d4d;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* mono del sistema: evita una dependencia y una descarga; las cifras ya salen tabulares */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html { background: var(--color-bg); color-scheme: dark; }
+  body { font-family: var(--font-sans); color: var(--color-fg); -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@utility field-label { display: block; font-size: 0.75rem; color: var(--color-mute); margin-bottom: 0.25rem; }

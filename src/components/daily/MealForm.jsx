@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
@@ -75,13 +75,13 @@ export function MealForm() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 border-t border-line pt-4">
       <Button variant="secondary" className="w-full" onClick={() => setIsSearchOpen(true)}>
-        <Search size={18} /> Buscar alimento en la API (USDA)
+        <Search size={16} /> Buscar alimento (USDA)
       </Button>
 
-      <form onSubmit={onSubmit} className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl space-y-3">
-        <span className="text-xs font-semibold text-slate-400 block">Registro manual rápido</span>
+      <form onSubmit={onSubmit} className="space-y-3">
+        <span className="field-label">Registro manual</span>
         <Input
           type="text"
           maxLength={MAX_NAME}
@@ -92,16 +92,16 @@ export function MealForm() {
         />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          <Input type="number" min="0" step="any" placeholder="Kcal" value={calories} onChange={(e) => setCalories(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Prot (g)" value={protein} onChange={(e) => setProtein(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Carb (g)" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Grasa (g)" value={fats} onChange={(e) => setFats(e.target.value)} />
+          <Input type="number" min="0" step="any" placeholder="Kcal" value={calories} onChange={(e) => setCalories(e.target.value)} className="num" />
+          <Input type="number" min="0" step="any" placeholder="Prot (g)" value={protein} onChange={(e) => setProtein(e.target.value)} className="num" />
+          <Input type="number" min="0" step="any" placeholder="Carb (g)" value={carbs} onChange={(e) => setCarbs(e.target.value)} className="num" />
+          <Input type="number" min="0" step="any" placeholder="Grasa (g)" value={fats} onChange={(e) => setFats(e.target.value)} className="num" />
         </div>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         <Button type="submit" disabled={saving} className="w-full">
-          <Plus size={18} /> {saving ? 'Guardando...' : 'Agregar'}
+          <Plus size={16} /> {saving ? 'Guardando...' : 'Agregar'}
         </Button>
       </form>
     </div>

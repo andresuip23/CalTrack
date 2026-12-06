@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { Dumbbell, Plus, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Chip } from '../ui/Chip';
+import { Card } from '../ui/Card';
 import { MAX_KCAL } from './MealForm';
 
 const MAX_WORKOUT_NAME = 100;
@@ -109,17 +111,10 @@ export function WorkoutCard() {
   const over = remaining < 0;
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    <Card className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="font-bold text-slate-100 flex items-center gap-2">
-          <Dumbbell size={18} className="text-emerald-400" /> Entrenamiento del día
-        </h3>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setOpen((v) => !v)}
-          className="border border-slate-800"
-        >
+        <h3 className="text-sm font-semibold">Ejercicio</h3>
+        <Button type="button" variant="ghost" onClick={() => setOpen((v) => !v)}>
           {open ? (
             <>
               <X size={16} /> Cerrar
@@ -133,44 +128,38 @@ export function WorkoutCard() {
       </div>
 
       {open && (
-        <form onSubmit={handleSave} className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-3">
+        <form onSubmit={handleSave} className="bg-surface rounded-md p-3 space-y-3">
           <div className="flex flex-wrap gap-2">
             {WORKOUT_TYPES.map((t) => (
-              <button
+              <Chip
                 key={t.id}
-                type="button"
+                active={t.id === typeId}
                 onClick={() => {
                   setTypeId(t.id);
                   setKcalOverride(null);
                 }}
-                className={
-                  'px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ' +
-                  (t.id === typeId
-                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600')
-                }
               >
                 {t.label}
-              </button>
+              </Chip>
             ))}
           </div>
 
           {typeId === 'other' && (
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Nombre del ejercicio</label>
+              <label className="field-label">Nombre del ejercicio</label>
               <Input
                 type="text"
                 placeholder="Ej. Escalada"
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
-                className="w-full"
+                className="w-full bg-bg"
               />
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Duración (min)</label>
+              <label className="field-label">Duración (min)</label>
               <Input
                 type="number"
                 min="1"
@@ -179,26 +168,26 @@ export function WorkoutCard() {
                   setMinutes(e.target.value);
                   setKcalOverride(null);
                 }}
-                className="w-full"
+                className="w-full num bg-bg"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Calorías quemadas (kcal)</label>
+              <label className="field-label">Quemadas (kcal)</label>
               <Input
                 type="number"
                 min="0"
                 value={kcalValue}
                 onChange={(e) => setKcalOverride(e.target.value)}
-                className="w-full"
+                className="w-full num bg-bg"
               />
             </div>
           </div>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-mute">
             Estimado con tu peso ({userWeight} kg). Si tu reloj o máquina te da otro número, escríbelo en calorías.
           </p>
 
-          {(validationError || error) && <p className="text-xs text-red-400">{validationError || error}</p>}
+          {(validationError || error) && <p className="text-sm text-danger">{validationError || error}</p>}
 
           <Button type="submit" disabled={!canSave || saving} className="w-full">
             <Plus size={16} /> Guardar entrenamiento
@@ -206,72 +195,63 @@ export function WorkoutCard() {
         </form>
       )}
 
-      {!open && error && <p className="text-xs text-red-400">{error}</p>}
+      {!open && error && <p className="text-sm text-danger">{error}</p>}
 
       {loadingWorkouts ? (
-        <p className="text-center text-xs text-slate-500 py-2">Cargando...</p>
+        <p className="text-center text-xs text-mute py-2">Cargando...</p>
       ) : workouts.length === 0 ? (
-        <p className="text-sm text-slate-500">No hay ejercicio registrado este día.</p>
+        <p className="text-sm text-mute">Sin ejercicio registrado este día.</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-line">
           {workouts.map((w) => (
-            <div
-              key={w.id}
-              className="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-200 truncate">{w.name}</p>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {w.minutes} min | {Math.round(Number(w.calories || 0))} kcal quemadas
-                </p>
+            <div key={w.id} className="flex items-center gap-1 py-1">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm truncate">{w.name}</p>
+                <p className="num text-xs text-mute">{w.minutes} min</p>
               </div>
-              <button
-                type="button"
-                onClick={() => handleDelete(w.id)}
-                className="p-2 text-slate-500 hover:text-red-400 transition-colors shrink-0"
-                aria-label="Borrar entrenamiento"
-              >
+              <span className="num text-sm mr-1">{Math.round(Number(w.calories || 0))} kcal</span>
+              <Button variant="icon" className="hover:text-danger" onClick={() => handleDelete(w.id)} aria-label="Borrar entrenamiento">
                 <Trash2 size={16} />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 text-sm">
-        <div className="flex justify-between text-slate-400">
-          <span>Meta base</span>
-          <span>{Math.round(goals.calories)} kcal</span>
+      <dl className="text-sm space-y-1 border-t border-line pt-3 [&>div]:flex [&>div]:justify-between [&_dd]:num">
+        <div className="text-mute">
+          <dt>Meta base</dt>
+          <dd>{Math.round(goals.calories)}</dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>
+        <div className="text-mute">
+          <dt>
             Ejercicio
             {exerciseCredit.enabled && totalBurned > 0 && (
-              <span className="text-xs text-slate-500">
-                {' '}({exerciseCredit.percent}% de {Math.round(totalBurned)} kcal)
+              <span className="text-xs">
+                {' '}({exerciseCredit.percent}% de {Math.round(totalBurned)})
               </span>
             )}
-          </span>
-          <span className="text-emerald-400">+{creditedCalories} kcal</span>
+          </dt>
+          <dd>+{creditedCalories}</dd>
         </div>
-        <div className="flex justify-between font-semibold text-slate-100 border-t border-slate-800 pt-1.5">
-          <span>Meta del día</span>
-          <span>{Math.round(effectiveCalGoal)} kcal</span>
+        <div className="font-semibold border-t border-line pt-1">
+          <dt>Meta del día</dt>
+          <dd>{Math.round(effectiveCalGoal)}</dd>
         </div>
-        <div className="flex justify-between text-slate-400">
-          <span>Comido</span>
-          <span>{Math.round(totalCal)} kcal</span>
+        <div className="text-mute">
+          <dt>Comido</dt>
+          <dd>{Math.round(totalCal)}</dd>
         </div>
-        <div className={`flex justify-between font-bold ${over ? 'text-amber-400' : 'text-emerald-400'}`}>
-          <span>{over ? 'Te pasaste' : 'Te quedan'}</span>
-          <span>{Math.abs(Math.round(remaining))} kcal</span>
+        <div className={`font-semibold ${over ? 'text-danger' : 'text-accent'}`}>
+          <dt>{over ? 'Te pasaste' : 'Te quedan'}</dt>
+          <dd>{Math.abs(Math.round(remaining))}</dd>
         </div>
-        {!exerciseCredit.enabled && (
-          <p className="text-xs text-slate-500 pt-1">
-            Sumar el ejercicio a tu meta está apagado. Puedes activarlo en Ajustes.
-          </p>
-        )}
-      </div>
-    </div>
+      </dl>
+      {!exerciseCredit.enabled && (
+        <p className="text-xs text-mute">
+          Sumar el ejercicio a tu meta está apagado. Puedes activarlo en Ajustes.
+        </p>
+      )}
+    </Card>
   );
 }

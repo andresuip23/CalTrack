@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Card } from '../ui/Card';
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -80,11 +81,11 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
   };
 
   return (
-    <section className="bg-slate-900/40 border border-slate-800 p-5 rounded-2xl max-w-xl mx-auto space-y-4">
-      <h2 className="text-lg font-bold">Ajustar Intake y Peso</h2>
+    <Card className="space-y-4">
+      <h2 className="text-sm font-semibold">Metas y peso</h2>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Peso Actual (kg)</label>
+          <label className="field-label">Peso actual (kg)</label>
           <Input
             type="number"
             min="20"
@@ -92,13 +93,13 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
             step="any"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
-            className="w-full"
+            className="w-full num"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Calorías Target</label>
+            <label className="field-label">Calorías meta</label>
             <Input
               type="number"
               min="500"
@@ -106,11 +107,11 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
               step="any"
               value={goals.calories}
               onChange={setGoal('calories')}
-              className="w-full"
+              className="w-full num"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Proteínas (g)</label>
+            <label className="field-label">Proteínas (g)</label>
             <Input
               type="number"
               min="0"
@@ -118,11 +119,11 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
               step="any"
               value={goals.protein}
               onChange={setGoal('protein')}
-              className="w-full"
+              className="w-full num"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Carbohidratos (g)</label>
+            <label className="field-label">Carbohidratos (g)</label>
             <Input
               type="number"
               min="0"
@@ -130,11 +131,11 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
               step="any"
               value={goals.carbs}
               onChange={setGoal('carbs')}
-              className="w-full"
+              className="w-full num"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Grasas (g)</label>
+            <label className="field-label">Grasas (g)</label>
             <Input
               type="number"
               min="0"
@@ -142,18 +143,18 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
               step="any"
               value={goals.fats}
               onChange={setGoal('fats')}
-              className="w-full"
+              className="w-full num"
             />
           </div>
         </div>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
-        <Button type="submit" disabled={saving} className="w-full py-3">
-          {saved ? 'Guardado ✓' : saving ? 'Guardando...' : 'Guardar Configuración'}
+        <Button type="submit" disabled={saving} className="w-full">
+          {saved ? 'Guardado ✓' : saving ? 'Guardando...' : 'Guardar configuración'}
         </Button>
       </form>
-    </section>
+    </Card>
   );
 }
 
@@ -163,13 +164,13 @@ export function SettingsForm() {
   // Espera a que lleguen los ajustes reales: si no, el formulario arrancaría con
   // los valores por defecto y al guardar podría pisar tus metas verdaderas
   if (loadingSettings) {
-    return <p className="text-center text-xs text-slate-500 py-4">Cargando ajustes...</p>;
+    return <p className="text-center text-xs text-mute py-4">Cargando ajustes...</p>;
   }
 
   // Si falló la lectura, los valores son los de por defecto: no permitir guardar encima
   if (settingsError) {
     return (
-      <p className="text-center text-xs text-red-400 py-4">
+      <p className="text-center text-sm text-danger py-4">
         No se pudieron cargar tus ajustes. Recarga la página para editarlos.
       </p>
     );

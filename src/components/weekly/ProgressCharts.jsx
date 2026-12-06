@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { Card } from '../ui/Card';
+import { Chip } from '../ui/Chip';
 
 const RANGES = [7, 14, 30];
 const fmt1 = (n) => Math.round(Number(n) * 10) / 10;
@@ -31,27 +33,27 @@ function buildDays(todayStr, count, logsByDate) {
   return days;
 }
 
-function StatCard({ label, value, hint, tone = 'text-slate-100' }) {
+function StatCard({ label, value, hint, tone = 'text-fg' }) {
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <p className="text-xs text-slate-400">{label}</p>
-      <p className={`text-2xl font-bold mt-1 ${tone}`}>{value}</p>
-      {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
+    <div className="border-t border-line pt-2">
+      <p className="text-xs text-mute">{label}</p>
+      <p className={`num text-xl font-semibold mt-0.5 ${tone}`}>{value}</p>
+      {hint && <p className="text-xs text-mute mt-0.5">{hint}</p>}
     </div>
   );
 }
 
 function DayDetail({ day }) {
   if (!day) {
-    return <p className="text-xs text-slate-500">Toca un día del gráfico para ver el detalle.</p>;
+    return <p className="text-xs text-mute">Toca un día del gráfico para ver el detalle.</p>;
   }
   return (
-    <div className="text-xs bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-      <p className="font-semibold text-slate-200 capitalize">{day.full}</p>
+    <div className="text-xs border-l-2 border-line pl-3 space-y-1">
+      <p className="font-medium capitalize">{day.full}</p>
       {day.calories == null ? (
-        <p className="text-slate-500">Sin comidas registradas</p>
+        <p className="text-mute">Sin comidas registradas</p>
       ) : (
-        <p className="text-slate-300">
+        <p className="num text-mute">
           {Math.round(day.calories)} kcal
           {day.protein != null && ` | P: ${fmt1(day.protein)}g`}
           {day.carbs != null && ` | C: ${fmt1(day.carbs)}g`}
@@ -59,12 +61,12 @@ function DayDetail({ day }) {
         </p>
       )}
       {day.burned != null && (
-        <p className="text-slate-300">
+        <p className="num text-mute">
           Ejercicio: {Math.round(day.burned)} kcal quemadas
           {day.minutes != null && ` en ${Math.round(day.minutes)} min`}
         </p>
       )}
-      {day.weight != null && <p className="text-slate-300">Peso: {fmt1(day.weight)} kg</p>}
+      {day.weight != null && <p className="num text-mute">Peso: {fmt1(day.weight)} kg</p>}
     </div>
   );
 }
@@ -82,7 +84,7 @@ function XLabels({ days, step }) {
     if (!show) return null;
     const cx = PAD.l + step * i + step / 2;
     return (
-      <text key={d.key} x={cx} y={H - 8} textAnchor="middle" fontSize="9" className="fill-slate-500">
+      <text key={d.key} x={cx} y={H - 8} textAnchor="middle" fontSize="9" className="fill-mute num">
         {n <= 7 ? d.weekday : d.dayNum}
       </text>
     );
@@ -103,8 +105,8 @@ function BarChart({ days, valueKey, goal, colorFor, selectedKey, onSelect }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="stroke-slate-800" strokeWidth="1" />
-          <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end" fontSize="9" className="fill-slate-500">
+          <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth="1" />
+          <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end" fontSize="9" className="fill-mute num">
             {Math.round(t)}
           </text>
         </g>
@@ -146,7 +148,7 @@ function BarChart({ days, valueKey, goal, colorFor, selectedKey, onSelect }) {
           x2={W - PAD.r}
           y1={y(goal)}
           y2={y(goal)}
-          className="stroke-sky-400"
+          className="stroke-fg"
           strokeWidth="1.5"
           strokeDasharray="4 3"
         />
@@ -163,7 +165,7 @@ function WeightChart({ days, selectedKey, onSelect }) {
   const pts = days.map((d, i) => ({ d, i })).filter((p) => p.d.weight != null);
 
   if (pts.length === 0) {
-    return <p className="text-center text-sm text-slate-500 py-8">Aún no hay registros de peso en este rango.</p>;
+    return <p className="text-center text-sm text-mute py-8">Aún no hay registros de peso en este rango.</p>;
   }
 
   const ws = pts.map((p) => p.d.weight);
@@ -182,15 +184,15 @@ function WeightChart({ days, selectedKey, onSelect }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="stroke-slate-800" strokeWidth="1" />
-          <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end" fontSize="9" className="fill-slate-500">
+          <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth="1" />
+          <text x={PAD.l - 5} y={y(t) + 3} textAnchor="end" fontSize="9" className="fill-mute num">
             {fmt1(t)}
           </text>
         </g>
       ))}
 
       {pts.length > 1 && (
-        <path d={path} fill="none" className="stroke-emerald-400" strokeWidth="2" strokeLinejoin="round" />
+        <path d={path} fill="none" className="stroke-fg" strokeWidth="2" strokeLinejoin="round" />
       )}
 
       {pts.map((p) => (
@@ -199,7 +201,7 @@ function WeightChart({ days, selectedKey, onSelect }) {
           cx={x(p.i)}
           cy={y(p.d.weight)}
           r={selectedKey === p.d.key ? 5 : 3.5}
-          className="fill-emerald-400 stroke-slate-950"
+          className="fill-fg stroke-bg"
           strokeWidth="1.5"
         />
       ))}
@@ -236,7 +238,7 @@ export function ProgressCharts() {
   }, [weeklyLogs, todayStr, range]);
 
   if (loadingSummaries) {
-    return <p className="text-center text-xs text-slate-500 py-4">Cargando progreso...</p>;
+    return <p className="text-center text-xs text-mute py-4">Cargando progreso...</p>;
   }
 
   const selectedDay = days.find((d) => d.key === selectedKey) || null;
@@ -257,33 +259,25 @@ export function ProgressCharts() {
   const totalBurned = trainedDays.reduce((sum, d) => sum + d.burned, 0);
 
   const calColor = (v) =>
-    v > goals.calories * 1.05 ? 'fill-amber-400' : 'fill-emerald-500';
+    v > goals.calories * 1.05 ? 'fill-danger' : 'fill-accent';
   const protColor = (v) =>
-    v >= goals.protein * 0.9 ? 'fill-emerald-500' : 'fill-slate-500';
-  const burnColor = () => 'fill-violet-500';
+    v >= goals.protein * 0.9 ? 'fill-fg' : 'fill-mute';
+  const burnColor = () => 'fill-mute';
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-slate-100">Tu progreso</h2>
-        <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-full p-1">
+        <h2 className="text-sm font-semibold">Progreso</h2>
+        <div className="flex gap-1">
           {RANGES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRange(r)}
-              className={
-                'px-3 py-1 rounded-full text-xs font-medium transition-colors ' +
-                (range === r ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:text-slate-200')
-              }
-            >
-              {r} días
-            </button>
+            <Chip key={r} active={range === r} onClick={() => setRange(r)} className="num">
+              {r} d
+            </Chip>
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3">
         <StatCard
           label="Promedio diario"
           value={avgCal != null ? `${Math.round(avgCal)} kcal` : '—'}
@@ -293,7 +287,7 @@ export function ProgressCharts() {
           label="Frente a tu meta base"
           value={diff != null ? `${diff > 0 ? '+' : ''}${Math.round(diff)} kcal` : '—'}
           hint="Promedio menos meta"
-          tone={diff == null ? 'text-slate-100' : diff > goals.calories * 0.05 ? 'text-amber-400' : 'text-emerald-400'}
+          tone={diff != null && diff > goals.calories * 0.05 ? 'text-danger' : 'text-fg'}
         />
         <StatCard label="Días registrados" value={`${calDays.length}/${range}`} />
         <StatCard
@@ -309,15 +303,15 @@ export function ProgressCharts() {
         />
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <Card className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-100">Calorías por día</h3>
-          <span className="text-xs text-slate-400 flex items-center gap-1.5">
-            <span className="inline-block w-4 border-t-2 border-dashed border-sky-400" /> Meta base
+          <h3 className="text-sm font-semibold">Calorías por día</h3>
+          <span className="text-xs text-mute flex items-center gap-1.5">
+            <span className="inline-block w-4 border-t-2 border-dashed border-fg" /> Meta base
           </span>
         </div>
         {calDays.length === 0 ? (
-          <p className="text-center text-sm text-slate-500 py-8">
+          <p className="text-center text-sm text-mute py-8">
             Aún no hay comidas registradas en este rango.
           </p>
         ) : (
@@ -330,15 +324,15 @@ export function ProgressCharts() {
             onSelect={setSelectedKey}
           />
         )}
-        <p className="text-xs text-slate-500">
-          Verde: dentro de tu meta base. Ámbar: más de 5% por encima. Los días que entrenas, tu meta real es más alta.
+        <p className="text-xs text-mute">
+          Naranja: dentro de tu meta base. Rojo: más de 5% por encima. Los días que entrenas, tu meta real es más alta.
         </p>
         <DayDetail day={selectedDay} />
-      </div>
+      </Card>
 
       {trainedDays.length > 0 && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h3 className="font-bold text-slate-100">Calorías quemadas por ejercicio</h3>
+        <Card className="space-y-3">
+          <h3 className="text-sm font-semibold">Calorías quemadas por ejercicio</h3>
           <BarChart
             days={days}
             valueKey="burned"
@@ -348,15 +342,15 @@ export function ProgressCharts() {
             onSelect={setSelectedKey}
           />
           <DayDetail day={selectedDay} />
-        </div>
+        </Card>
       )}
 
       {hasProtein && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-100">Proteína por día (g)</h3>
-            <span className="text-xs text-slate-400 flex items-center gap-1.5">
-              <span className="inline-block w-4 border-t-2 border-dashed border-sky-400" /> Meta
+            <h3 className="text-sm font-semibold">Proteína por día (g)</h3>
+            <span className="text-xs text-mute flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-dashed border-fg" /> Meta
             </span>
           </div>
           <BarChart
@@ -367,16 +361,16 @@ export function ProgressCharts() {
             selectedKey={selectedKey}
             onSelect={setSelectedKey}
           />
-          <p className="text-xs text-slate-500">Verde: llegaste al 90% de tu meta o más.</p>
+          <p className="text-xs text-mute">Claro: llegaste al 90% de tu meta o más.</p>
           <DayDetail day={selectedDay} />
-        </div>
+        </Card>
       )}
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h3 className="font-bold text-slate-100">Evolución del peso (kg)</h3>
+      <Card className="space-y-3">
+        <h3 className="text-sm font-semibold">Evolución del peso (kg)</h3>
         <WeightChart days={days} selectedKey={selectedKey} onSelect={setSelectedKey} />
         <DayDetail day={selectedDay} />
-      </div>
+      </Card>
     </div>
   );
 }

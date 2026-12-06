@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
+import { Input, Select } from '../ui/Input';
 import { MAX_NAME, MAX_KCAL, MAX_MACRO } from './MealForm';
 
 const fmt = (n) => Math.round(Number(n || 0) * 10) / 10;
@@ -54,7 +54,7 @@ function MealEditForm({ meal, slots, onDone }) {
   };
 
   return (
-    <form onSubmit={onSubmit} className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+    <form onSubmit={onSubmit} className="bg-surface rounded-md p-3 space-y-2">
       <Input type="text" maxLength={MAX_NAME} value={f.name} onChange={set('name')} className="w-full" />
       <div className="grid grid-cols-2 gap-2">
         <Input type="number" min="0" step="any" placeholder="Kcal" value={f.calories} onChange={set('calories')} />
@@ -62,19 +62,15 @@ function MealEditForm({ meal, slots, onDone }) {
         <Input type="number" min="0" step="any" placeholder="Carb (g)" value={f.carbs} onChange={set('carbs')} />
         <Input type="number" min="0" step="any" placeholder="Grasa (g)" value={f.fats} onChange={set('fats')} />
       </div>
-      <select
-        value={f.slot}
-        onChange={set('slot')}
-        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-100"
-      >
+      <Select value={f.slot} onChange={set('slot')} className="w-full">
         {slots.map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
         ))}
-      </select>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      </Select>
+      {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         <Button type="submit" disabled={saving} className="flex-1">{saving ? 'Guardando...' : 'Guardar'}</Button>
-        <Button type="button" variant="secondary" onClick={onDone} disabled={saving} className="flex-1">Cancelar</Button>
+        <Button type="button" variant="ghost" onClick={onDone} disabled={saving} className="flex-1">Cancelar</Button>
       </div>
     </form>
   );
@@ -96,12 +92,12 @@ export function MealListBySlot() {
   };
 
   if (loadingMeals) {
-    return <p className="text-center text-xs text-slate-500 py-4">Cargando comidas...</p>;
+    return <p className="text-center text-xs text-mute py-4">Cargando comidas...</p>;
   }
 
   if (meals.length === 0) {
     return (
-      <p className="text-center text-sm text-slate-500 py-6">
+      <p className="text-center text-sm text-mute py-6">
         Aún no has registrado comidas este día.
       </p>
     );
@@ -123,53 +119,43 @@ export function MealListBySlot() {
   }
 
   return (
-    <div className="space-y-4">
-      {error && <p className="text-xs text-red-400">{error}</p>}
+    <div className="space-y-5">
+      {error && <p className="text-sm text-danger">{error}</p>}
       {groups.map((group) => {
         const groupCal = group.items.reduce((sum, m) => sum + Number(m.calories || 0), 0);
         return (
-          <div key={group.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-slate-100">{group.name}</h3>
-              <span className="text-xs text-emerald-400 font-semibold">{Math.round(groupCal)} kcal</span>
+          <section key={group.id}>
+            <div className="flex justify-between items-baseline border-b border-line pb-1">
+              <h3 className="text-sm font-semibold">{group.name}</h3>
+              <span className="num text-xs text-mute">{Math.round(groupCal)} kcal</span>
             </div>
 
-            <div className="space-y-2">
+            <div className="divide-y divide-line">
               {group.items.map((meal) =>
                 editingId === meal.id ? (
-                  <MealEditForm key={meal.id} meal={meal} slots={mealSlots} onDone={() => setEditingId(null)} />
-                ) : (
-                <div
-                  key={meal.id}
-                  className="flex items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-200 truncate">{meal.name}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {Math.round(Number(meal.calories || 0))} kcal | P: {fmt(meal.protein)}g | C: {fmt(meal.carbs)}g | G: {fmt(meal.fats)}g
-                    </p>
+                  <div key={meal.id} className="py-2">
+                    <MealEditForm meal={meal} slots={mealSlots} onDone={() => setEditingId(null)} />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(meal.id)}
-                    className="p-2 text-slate-500 hover:text-emerald-400 transition-colors shrink-0"
-                    aria-label="Editar comida"
-                  >
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(meal.id)}
-                    className="p-2 text-slate-500 hover:text-red-400 transition-colors shrink-0"
-                    aria-label="Borrar comida"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
+                ) : (
+                  <div key={meal.id} className="flex items-center gap-1 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm truncate">{meal.name}</p>
+                      <p className="num text-xs text-mute">
+                        P {fmt(meal.protein)} · C {fmt(meal.carbs)} · G {fmt(meal.fats)}
+                      </p>
+                    </div>
+                    <span className="num text-sm mr-1">{Math.round(Number(meal.calories || 0))}</span>
+                    <Button variant="icon" onClick={() => setEditingId(meal.id)} aria-label="Editar comida">
+                      <Pencil size={16} />
+                    </Button>
+                    <Button variant="icon" className="hover:text-danger" onClick={() => handleDelete(meal.id)} aria-label="Borrar comida">
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>
                 )
               )}
             </div>
-          </div>
+          </section>
         );
       })}
     </div>

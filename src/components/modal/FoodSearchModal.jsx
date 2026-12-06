@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Search, X, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
@@ -121,12 +121,17 @@ export function FoodSearchModal() {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 flex items-end md:items-center justify-center md:p-4 z-50">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Buscar alimento"
+        className="bg-surface border border-line w-full md:max-w-lg rounded-t-lg md:rounded-md p-4 space-y-4 max-h-[85dvh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]"
+      >
         <div className="flex justify-between items-center">
-          <h3 className="text-lg font-bold text-slate-100">Buscar Alimento (USDA)</h3>
-          <Button variant="ghost" onClick={closeModal} className="p-1">
-            <X size={20} />
+          <h3 className="text-sm font-semibold">Buscar alimento (USDA)</h3>
+          <Button variant="icon" onClick={closeModal} aria-label="Cerrar">
+            <X size={18} />
           </Button>
         </div>
 
@@ -136,53 +141,54 @@ export function FoodSearchModal() {
             placeholder="Ej. egg whole raw, chicken breast, oatmeal..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1"
+            className="flex-1 bg-bg"
           />
-          <Button type="submit" disabled={loading}>
-            <Search size={18} />
+          <Button type="submit" disabled={loading} className="min-w-11" aria-label="Buscar">
+            <Search size={16} />
           </Button>
         </form>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-mute">
           Busca en inglés para mejores resultados. Valores por cada 100 g.
         </p>
 
-        {loading && <p className="text-center text-xs text-slate-500 py-4">Buscando alimento...</p>}
+        {loading && <p className="text-center text-xs text-mute py-4">Buscando alimento...</p>}
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         {!loading && searched && !error && results.length === 0 && !selectedFood && (
-          <p className="text-center text-xs text-slate-500 py-4">
+          <p className="text-center text-xs text-mute py-4">
             Sin resultados. Prueba con otro término en inglés.
           </p>
         )}
 
         {!selectedFood ? (
-          <div className="space-y-2">
+          <div className="divide-y divide-line">
             {results.map((food) => (
-              <div
+              <button
                 key={food.id}
+                type="button"
                 onClick={() => setSelectedFood(food)}
-                className="p-3 bg-slate-950 border border-slate-800 hover:border-emerald-500/50 rounded-xl cursor-pointer transition-colors"
+                className="block w-full text-left py-3 hover:text-accent transition-colors"
               >
-                <p className="font-semibold text-sm text-slate-200">{food.name}</p>
-                <p className="text-xs text-slate-400 mt-1">
-                  100g = {Math.round(food.calories)} kcal | P: {food.protein.toFixed(1)}g | C: {food.carbs.toFixed(1)}g | G: {food.fats.toFixed(1)}g
+                <p className="text-sm">{food.name}</p>
+                <p className="num text-xs text-mute mt-0.5">
+                  100g = {Math.round(food.calories)} kcal · P {food.protein.toFixed(1)} · C {food.carbs.toFixed(1)} · G {food.fats.toFixed(1)}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         ) : (
-          <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
-            <h4 className="font-bold text-sm text-emerald-400">{selectedFood.name}</h4>
+          <div className="border-t border-line pt-4 space-y-3">
+            <h4 className="text-sm font-semibold">{selectedFood.name}</h4>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Cantidad en gramos (g):</label>
+              <label className="field-label">Cantidad (g)</label>
               <Input
                 type="number"
                 min="1"
                 value={grams}
                 onChange={(e) => setGrams(Number(e.target.value))}
-                className="w-full"
+                className="w-full num bg-bg"
               />
             </div>
 
@@ -191,22 +197,22 @@ export function FoodSearchModal() {
               return (
                 <>
                 {isTooHigh(computed) && (
-                  <p className="text-xs text-red-400">
+                  <p className="text-sm text-danger">
                     Cantidad demasiado alta (máximo {MAX_KCAL} kcal y {MAX_MACRO} g por macro). Reduce los gramos.
                   </p>
                 )}
-                <div className="text-xs text-slate-300 flex justify-between bg-slate-900 p-3 rounded-lg border border-slate-800">
-                  <span><strong>{computed.calories}</strong> kcal</span>
-                  <span>P: {computed.protein}g</span>
-                  <span>C: {computed.carbs}g</span>
-                  <span>G: {computed.fats}g</span>
+                <div className="num text-sm flex justify-between border-y border-line py-2">
+                  <span><strong className="text-accent">{computed.calories}</strong> kcal</span>
+                  <span className="text-mute">P {computed.protein}</span>
+                  <span className="text-mute">C {computed.carbs}</span>
+                  <span className="text-mute">G {computed.fats}</span>
                 </div>
                 </>
               );
             })()}
 
             <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setSelectedFood(null)} className="flex-1 border border-slate-800">
+              <Button variant="secondary" onClick={() => setSelectedFood(null)} className="flex-1">
                 Atrás
               </Button>
               <Button onClick={onConfirm} disabled={!(grams > 0) || isTooHigh(calculateMacros(selectedFood, grams))} className="flex-1">

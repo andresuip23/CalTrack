@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { Button } from '../ui/Button';
 
 const shift = (str, n) => {
   const [y, m, d] = str.split('-').map(Number);
@@ -16,17 +17,15 @@ export function DayNav() {
       ? 'Ayer'
       : new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
 
-  const btn = 'p-2 text-slate-300 disabled:opacity-30';
-
   return (
-    <div className="flex items-center justify-center gap-4">
-      <button type="button" className={btn} aria-label="Día anterior" disabled={selectedDate <= minDate} onClick={() => setSelectedDate(shift(selectedDate, -1))}>
-        <ChevronLeft size={20} />
-      </button>
-      <span className="text-sm font-semibold text-slate-100 w-28 text-center">{label}</span>
-      <button type="button" className={btn} aria-label="Día siguiente" disabled={isToday} onClick={() => setSelectedDate(shift(selectedDate, 1))}>
-        <ChevronRight size={20} />
-      </button>
+    <div className="flex items-center justify-between border-y border-line">
+      <Button variant="icon" aria-label="Día anterior" disabled={selectedDate <= minDate} onClick={() => setSelectedDate(shift(selectedDate, -1))}>
+        <ChevronLeft size={18} />
+      </Button>
+      <span className="text-sm font-medium text-center capitalize">{label}</span>
+      <Button variant="icon" aria-label="Día siguiente" disabled={isToday} onClick={() => setSelectedDate(shift(selectedDate, 1))}>
+        <ChevronRight size={18} />
+      </Button>
     </div>
   );
 }

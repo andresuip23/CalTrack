@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2, Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Card } from '../ui/Card';
 import { SlotSelector } from '../daily/SlotSelector';
 import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../daily/MealForm';
 
@@ -120,120 +121,111 @@ export function PresetsTab() {
   };
 
   return (
-    <div className="space-y-6">
-      <SlotSelector label="Las comidas que registres desde aquí irán a:" />
+    <div className="grid md:grid-cols-2 gap-x-10 gap-y-6 items-start">
+      <div className="space-y-6">
+        <SlotSelector label="Las comidas que registres desde aquí irán a" />
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4"
-      >
-        <h3 className="font-bold text-slate-100">
-          {editingId ? 'Editar comida' : 'Crear comida preestablecida'}
-        </h3>
+        <Card>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <h3 className="text-sm font-semibold">
+              {editingId ? 'Editar comida' : 'Crear comida'}
+            </h3>
 
-        <div>
-          <label className="block text-xs text-slate-400 mb-1">Nombre</label>
-          <Input
-            type="text"
-            placeholder="Ej. Avena con banano"
-            value={form.name}
-            onChange={setField('name')}
-            className="w-full"
-          />
-        </div>
+            <div>
+              <label className="field-label">Nombre</label>
+              <Input
+                type="text"
+                placeholder="Ej. Avena con banano"
+                value={form.name}
+                onChange={setField('name')}
+                className="w-full"
+              />
+            </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Calorías (kcal)</label>
-            <Input type="number" min="0" value={form.calories} onChange={setField('calories')} className="w-full" />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Proteína (g)</label>
-            <Input type="number" min="0" step="0.1" value={form.protein} onChange={setField('protein')} className="w-full" />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Carbohidratos (g)</label>
-            <Input type="number" min="0" step="0.1" value={form.carbs} onChange={setField('carbs')} className="w-full" />
-          </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Grasas (g)</label>
-            <Input type="number" min="0" step="0.1" value={form.fats} onChange={setField('fats')} className="w-full" />
-          </div>
-        </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="field-label">Calorías (kcal)</label>
+                <Input type="number" min="0" value={form.calories} onChange={setField('calories')} className="w-full num" />
+              </div>
+              <div>
+                <label className="field-label">Proteína (g)</label>
+                <Input type="number" min="0" step="0.1" value={form.protein} onChange={setField('protein')} className="w-full num" />
+              </div>
+              <div>
+                <label className="field-label">Carbohidratos (g)</label>
+                <Input type="number" min="0" step="0.1" value={form.carbs} onChange={setField('carbs')} className="w-full num" />
+              </div>
+              <div>
+                <label className="field-label">Grasas (g)</label>
+                <Input type="number" min="0" step="0.1" value={form.fats} onChange={setField('fats')} className="w-full num" />
+              </div>
+            </div>
 
-        {validationError && <p className="text-xs text-red-400">{validationError}</p>}
+            {validationError && <p className="text-sm text-danger">{validationError}</p>}
 
-        <div className="flex gap-2">
-          {editingId && (
-            <Button type="button" variant="ghost" onClick={resetForm} className="flex-1 border border-slate-800">
-              Cancelar
-            </Button>
-          )}
-          <Button type="submit" disabled={!canSave || saving} className="flex-1">
-            <Plus size={16} /> {editingId ? 'Guardar cambios' : 'Guardar comida'}
-          </Button>
-        </div>
-      </form>
+            <div className="flex gap-2">
+              {editingId && (
+                <Button type="button" variant="secondary" onClick={resetForm} className="flex-1">
+                  Cancelar
+                </Button>
+              )}
+              <Button type="submit" disabled={!canSave || saving} className="flex-1">
+                <Plus size={16} /> {editingId ? 'Guardar cambios' : 'Guardar comida'}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
 
-      <div className="space-y-3">
-        <h3 className="font-bold text-slate-100">Mis comidas</h3>
+      <Card>
+        <h3 className="text-sm font-semibold mb-2">Mis comidas</h3>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         {loadingPresets && (
-          <p className="text-center text-xs text-slate-500 py-4">Cargando...</p>
+          <p className="text-center text-xs text-mute py-4">Cargando...</p>
         )}
 
         {!loadingPresets && presets.length === 0 && (
-          <p className="text-center text-sm text-slate-500 py-6">
-            Aún no has creado comidas. Crea la primera con el formulario de arriba.
+          <p className="text-center text-sm text-mute py-6">
+            Aún no has creado comidas. Crea la primera con el formulario.
           </p>
         )}
 
-        {presets.map((preset) => (
-          <div
-            key={preset.id}
-            className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
-          >
-            <div className="min-w-0">
-              <p className="font-semibold text-slate-100 truncate">{preset.name}</p>
-              <p className="text-xs text-slate-400 mt-1">
-                {Math.round(Number(preset.calories || 0))} kcal | P: {fmt(preset.protein)}g | C: {fmt(preset.carbs)}g | G: {fmt(preset.fats)}g
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => startEdit(preset)}
-                className="p-2 text-slate-500 hover:text-slate-200 transition-colors"
-                aria-label="Editar"
-              >
+        <div className="divide-y divide-line">
+          {presets.map((preset) => (
+            <div key={preset.id} className="flex items-center gap-1 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm truncate">{preset.name}</p>
+                <p className="num text-xs text-mute">
+                  {Math.round(Number(preset.calories || 0))} kcal · P {fmt(preset.protein)} · C {fmt(preset.carbs)} · G {fmt(preset.fats)}
+                </p>
+              </div>
+              <Button variant="icon" onClick={() => startEdit(preset)} aria-label="Editar">
                 <Pencil size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(preset)}
-                className="p-2 text-slate-500 hover:text-red-400 transition-colors"
-                aria-label="Borrar"
-              >
+              </Button>
+              <Button variant="icon" className="hover:text-danger" onClick={() => handleDelete(preset)} aria-label="Borrar">
                 <Trash2 size={16} />
-              </button>
-              <Button onClick={() => handleRegister(preset)}>
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => handleRegister(preset)}
+                aria-label={`Añadir ${preset.name} a ${currentSlot?.name || 'hoy'}`}
+              >
                 {addedId === preset.id ? (
                   <>
-                    <Check size={16} /> Añadido
+                    <Check size={16} className="text-accent" /> Añadido
                   </>
                 ) : (
                   <>
-                    <Plus size={16} /> Añadir a {currentSlot?.name || 'hoy'}
+                    <Plus size={16} /> Añadir
                   </>
                 )}
               </Button>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { Card } from '../ui/Card';
+import { Chip } from '../ui/Chip';
 
 export function RecentMeals() {
   const { recentMeals, handleAddMeal } = useApp();
@@ -29,22 +29,17 @@ export function RecentMeals() {
   };
 
   return (
-    <Card className="space-y-2">
-      <p className="text-xs text-slate-400">Recientes</p>
+    <div>
+      <span className="field-label">Recientes</span>
       <div className="flex flex-wrap gap-2">
         {recentMeals.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => add(m)}
-            className="px-3 py-1.5 rounded-full text-sm border bg-slate-950 border-slate-800 text-slate-300 hover:border-emerald-500 flex items-center gap-1"
-          >
-            {addedId === m.id && <Check size={14} className="text-emerald-400" />}
-            {m.name} · {Math.round(Number(m.calories || 0))} kcal
-          </button>
+          <Chip key={m.id} onClick={() => add(m)} className="flex items-center gap-1">
+            {addedId === m.id && <Check size={14} className="text-accent" />}
+            {m.name} <span className="num text-mute">{Math.round(Number(m.calories || 0))}</span>
+          </Chip>
         ))}
       </div>
-      {error && <p className="text-sm text-rose-400">{error}</p>}
-    </Card>
+      {error && <p className="text-sm text-danger mt-2">{error}</p>}
+    </div>
   );
 }
