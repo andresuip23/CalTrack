@@ -13,6 +13,7 @@ export function FoodSearchModal() {
   const [searched, setSearched] = useState(false);
   const [selectedFood, setSelectedFood] = useState(null);
   const [grams, setGrams] = useState(100);
+  const [error, setError] = useState('');
 
   if (!isSearchOpen) return null;
 
@@ -23,6 +24,7 @@ export function FoodSearchModal() {
     setSearched(false);
     setSelectedFood(null);
     setGrams(100);
+    setError('');
   };
 
   const handleSearch = async (e) => {
@@ -31,6 +33,7 @@ export function FoodSearchModal() {
 
     setLoading(true);
     setSearched(false);
+    setError('');
     try {
       const apiKey = import.meta.env.VITE_USDA_API_KEY || 'DEMO_KEY';
       const res = await fetch(
@@ -39,6 +42,15 @@ export function FoodSearchModal() {
           `&dataType=Foundation,SR%20Legacy` +
           `&pageSize=10`
       );
+      if (!res.ok) {
+        setError(
+          res.status === 429
+            ? 'Límite de búsquedas alcanzado. Espera un rato e inténtalo de nuevo.'
+            : 'No se pudo buscar el alimento. Inténtalo de nuevo.'
+        );
+        setResults([]);
+        return;
+      }
       const data = await res.json();
 
       const parsed = (data.foods || []).map((food) => {
@@ -64,6 +76,7 @@ export function FoodSearchModal() {
       setResults(parsed);
     } catch (err) {
       console.error('Error al buscar en USDA:', err);
+      setError('No se pudo buscar el alimento. Revisa tu conexión e inténtalo de nuevo.');
       setResults([]);
     } finally {
       setLoading(false);
@@ -87,15 +100,19 @@ export function FoodSearchModal() {
 
     const computed = calculateMacros(selectedFood, grams);
 
-    await handleAddMeal({
-      name: `${selectedFood.name} (${grams}g)`,
-      calories: computed.calories,
-      protein: computed.protein,
-      carbs: computed.carbs,
-      fats: computed.fats,
-    });
-
-    closeModal();
+    try {
+      await handleAddMeal({
+        name: `${selectedFood.name} (${grams}g)`,
+        calories: computed.calories,
+        protein: computed.protein,
+        carbs: computed.carbs,
+        fats: computed.fats,
+      });
+      closeModal();
+    } catch (err) {
+      console.error('Error al añadir la comida:', err);
+      setError('No se pudo añadir la comida. Inténtalo de nuevo.');
+    }
   };
 
   return (
@@ -127,7 +144,9 @@ export function FoodSearchModal() {
 
         {loading && <p className="text-center text-xs text-slate-500 py-4">Buscando alimento...</p>}
 
-        {!loading && searched && results.length === 0 && !selectedFood && (
+        {error && <p className="text-xs text-red-400">{error}</p>}
+
+        {!loading && searched && !error && results.length === 0 && !selectedFood && (
           <p className="text-center text-xs text-slate-500 py-4">
             Sin resultados. Prueba con otro término en inglés.
           </p>

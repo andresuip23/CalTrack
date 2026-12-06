@@ -24,6 +24,7 @@ export function PresetsTab() {
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [addedId, setAddedId] = useState(null);
+  const [error, setError] = useState('');
 
   const currentSlot = mealSlots.find((s) => s.id === currentSlotId);
 
@@ -49,6 +50,7 @@ export function PresetsTab() {
     };
 
     setSaving(true);
+    setError('');
     try {
       if (editingId) {
         await updatePreset(editingId, data);
@@ -58,6 +60,7 @@ export function PresetsTab() {
       resetForm();
     } catch (err) {
       console.error('Error al guardar comida preestablecida:', err);
+      setError('No se pudo guardar la comida. Inténtalo de nuevo.');
     } finally {
       setSaving(false);
     }
@@ -77,20 +80,32 @@ export function PresetsTab() {
 
   const handleDelete = async (preset) => {
     if (!window.confirm(`¿Borrar "${preset.name}"?`)) return;
-    await deletePreset(preset.id);
-    if (editingId === preset.id) resetForm();
+    setError('');
+    try {
+      await deletePreset(preset.id);
+      if (editingId === preset.id) resetForm();
+    } catch (err) {
+      console.error('Error al borrar comida preestablecida:', err);
+      setError('No se pudo borrar la comida. Inténtalo de nuevo.');
+    }
   };
 
   const handleRegister = async (preset) => {
-    await handleAddMeal({
-      name: preset.name,
-      calories: preset.calories,
-      protein: preset.protein,
-      carbs: preset.carbs,
-      fats: preset.fats,
-    });
-    setAddedId(preset.id);
-    setTimeout(() => setAddedId((cur) => (cur === preset.id ? null : cur)), 1500);
+    setError('');
+    try {
+      await handleAddMeal({
+        name: preset.name,
+        calories: preset.calories,
+        protein: preset.protein,
+        carbs: preset.carbs,
+        fats: preset.fats,
+      });
+      setAddedId(preset.id);
+      setTimeout(() => setAddedId((cur) => (cur === preset.id ? null : cur)), 1500);
+    } catch (err) {
+      console.error('Error al registrar la comida:', err);
+      setError('No se pudo añadir la comida. Inténtalo de nuevo.');
+    }
   };
 
   return (
@@ -149,6 +164,8 @@ export function PresetsTab() {
 
       <div className="space-y-3">
         <h3 className="font-bold text-slate-100">Mis comidas</h3>
+
+        {error && <p className="text-xs text-red-400">{error}</p>}
 
         {loadingPresets && (
           <p className="text-center text-xs text-slate-500 py-4">Cargando...</p>

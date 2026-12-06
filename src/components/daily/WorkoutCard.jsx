@@ -38,6 +38,7 @@ export function WorkoutCard() {
   const [minutes, setMinutes] = useState('45');
   const [kcalOverride, setKcalOverride] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const type = WORKOUT_TYPES.find((t) => t.id === typeId) || WORKOUT_TYPES[0];
   const minutesNum = Number(minutes) || 0;
@@ -62,6 +63,7 @@ export function WorkoutCard() {
     if (!canSave) return;
 
     setSaving(true);
+    setError('');
     try {
       await addWorkout({
         type: typeId,
@@ -73,8 +75,19 @@ export function WorkoutCard() {
       setOpen(false);
     } catch (err) {
       console.error('Error al guardar entrenamiento:', err);
+      setError('No se pudo guardar el entrenamiento. Inténtalo de nuevo.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    setError('');
+    try {
+      await deleteWorkout(id);
+    } catch (err) {
+      console.error('Error al borrar entrenamiento:', err);
+      setError('No se pudo borrar el entrenamiento. Inténtalo de nuevo.');
     }
   };
 
@@ -171,11 +184,15 @@ export function WorkoutCard() {
             Estimado con tu peso ({userWeight} kg). Si tu reloj o máquina te da otro número, escríbelo en calorías.
           </p>
 
+          {error && <p className="text-xs text-red-400">{error}</p>}
+
           <Button type="submit" disabled={!canSave || saving} className="w-full">
             <Plus size={16} /> Guardar entrenamiento
           </Button>
         </form>
       )}
+
+      {!open && error && <p className="text-xs text-red-400">{error}</p>}
 
       {loadingWorkouts ? (
         <p className="text-center text-xs text-slate-500 py-2">Cargando...</p>
@@ -196,7 +213,7 @@ export function WorkoutCard() {
               </div>
               <button
                 type="button"
-                onClick={() => deleteWorkout(w.id)}
+                onClick={() => handleDelete(w.id)}
                 className="p-2 text-slate-500 hover:text-red-400 transition-colors shrink-0"
                 aria-label="Borrar entrenamiento"
               >
