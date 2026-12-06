@@ -30,7 +30,8 @@ function Splash({ message, detail }) {
 // el usuario (iniciar o cerrar sesión), así nunca se mezclan datos de dos cuentas.
 function DataProvider({ auth, children }) {
   const [activeTab, setActiveTab] = useState('daily');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // null = cerrado; { slotId } = abierto con ese tiempo preseleccionado (undefined = el actual)
+  const [addSheet, setAddSheet] = useState(null);
   const [activeSlotId, setActiveSlotId] = useState(null);
 
   const uid = auth.user.uid;
@@ -163,8 +164,9 @@ function DataProvider({ auth, children }) {
     minDate,
     activeTab,
     setActiveTab,
-    isSearchOpen,
-    setIsSearchOpen,
+    addSheet,
+    openAdd: (slotId) => setAddSheet({ slotId }),
+    closeAdd: () => setAddSheet(null),
     // Cuenta
     user: auth.user,
     isAnonymous: auth.user.isAnonymous,

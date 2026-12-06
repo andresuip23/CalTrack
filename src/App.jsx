@@ -7,7 +7,6 @@ import { DailySummary } from './components/daily/DailySummary';
 import { WorkoutCard } from './components/daily/WorkoutCard';
 import { SlotSelector } from './components/daily/SlotSelector';
 import { RecentMeals } from './components/daily/RecentMeals';
-import { MealForm } from './components/daily/MealForm';
 import { MealListBySlot } from './components/daily/MealListBySlot';
 import { PresetsTab } from './components/presets/PresetsTab';
 import { ProgressCharts } from './components/weekly/ProgressCharts';
@@ -16,7 +15,8 @@ import { SettingsForm } from './components/settings/SettingsForm';
 import { AccountCard } from './components/settings/AccountCard';
 import { ExerciseSettings } from './components/settings/ExerciseSettings';
 import { MealSlotsEditor } from './components/settings/MealSlotsEditor';
-import { FoodSearchModal } from './components/modal/FoodSearchModal';
+import { AddSheet } from './components/modal/AddSheet';
+import { AddButton } from './components/daily/AddButton';
 
 function MainContent() {
   const { activeTab } = useApp();
@@ -24,7 +24,7 @@ function MainContent() {
   return (
     <div className="min-h-dvh bg-bg text-fg">
       <BottomNav />
-      <main className="md:pl-52 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-6 md:pb-10">
+      <main className="md:pl-52 px-4 pt-4 pb-[calc(8rem+env(safe-area-inset-bottom))] md:px-8 md:pt-6 md:pb-10">
         <div className="max-w-5xl mx-auto space-y-6">
           <Header />
 
@@ -39,8 +39,8 @@ function MainContent() {
                 </div>
                 <div className="space-y-6">
                   <SlotSelector />
+                  <AddButton />
                   <RecentMeals />
-                  <MealForm />
                   <MealListBySlot />
                 </div>
               </div>
@@ -67,7 +67,7 @@ function MainContent() {
         </div>
       </main>
 
-      <FoodSearchModal />
+      <AddSheet />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input, Select } from '../ui/Input';
-import { MAX_NAME, MAX_KCAL, MAX_MACRO } from './MealForm';
+import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../../lib/limits';
 
 const fmt = (n) => Math.round(Number(n || 0) * 10) / 10;
 
@@ -77,7 +77,7 @@ function MealEditForm({ meal, slots, onDone }) {
 }
 
 export function MealListBySlot() {
-  const { meals, loadingMeals, mealSlots, deleteMeal } = useApp();
+  const { meals, loadingMeals, mealSlots, deleteMeal, openAdd } = useApp();
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState(null);
 
@@ -93,14 +93,6 @@ export function MealListBySlot() {
 
   if (loadingMeals) {
     return <p className="text-center text-xs text-mute py-4">Cargando comidas...</p>;
-  }
-
-  if (meals.length === 0) {
-    return (
-      <p className="text-center text-sm text-mute py-6">
-        Aún no has registrado comidas este día.
-      </p>
-    );
   }
 
   const knownIds = new Set(mealSlots.map((s) => s.id));
@@ -125,9 +117,16 @@ export function MealListBySlot() {
         const groupCal = group.items.reduce((sum, m) => sum + Number(m.calories || 0), 0);
         return (
           <section key={group.id}>
-            <div className="flex justify-between items-baseline border-b border-line pb-1">
+            <div className="flex justify-between items-center border-b border-line pb-1">
               <h3 className="text-sm font-semibold">{group.name}</h3>
-              <span className="num text-xs text-mute">{Math.round(groupCal)} kcal</span>
+              <span className="flex items-center gap-1">
+                <span className="num text-xs text-mute">{Math.round(groupCal)} kcal</span>
+                {group.id !== '__other' && (
+                  <Button variant="icon" onClick={() => openAdd(group.id)} aria-label={`Añadir a ${group.name}`}>
+                    <Plus size={16} />
+                  </Button>
+                )}
+              </span>
             </div>
 
             <div className="divide-y divide-line">

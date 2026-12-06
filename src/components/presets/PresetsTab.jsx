@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Card } from '../ui/Card';
 import { SlotSelector } from '../daily/SlotSelector';
-import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../daily/MealForm';
+import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../../lib/limits';
 
 const EMPTY_FORM = { name: '', calories: '', protein: '', carbs: '', fats: '' };
 const fmt = (n) => Math.round(Number(n || 0) * 10) / 10;

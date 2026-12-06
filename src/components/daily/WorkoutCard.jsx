@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Chip } from '../ui/Chip';
 import { Card } from '../ui/Card';
-import { MAX_KCAL } from './MealForm';
+import { MAX_KCAL } from '../../lib/limits';
 
 const MAX_WORKOUT_NAME = 100;
 const MAX_MINUTES = 1440;
