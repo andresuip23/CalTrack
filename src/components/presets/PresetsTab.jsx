@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { SlotSelector } from '../daily/SlotSelector';
+import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../daily/MealForm';
 
 const EMPTY_FORM = { name: '', calories: '', protein: '', carbs: '', fats: '' };
 const fmt = (n) => Math.round(Number(n || 0) * 10) / 10;
@@ -35,7 +36,17 @@ export function PresetsTab() {
     setEditingId(null);
   };
 
-  const canSave = form.name.trim() !== '' && form.calories !== '' && Number(form.calories) >= 0;
+  const nums = [form.calories, form.protein, form.carbs, form.fats].map((v) => Number(v || 0));
+  const validationError =
+    form.name.trim().length > MAX_NAME
+      ? `El nombre es muy largo (máximo ${MAX_NAME} caracteres).`
+      : nums.some((n) => !Number.isFinite(n) || n < 0)
+        ? 'Los valores no pueden ser negativos.'
+        : nums[0] > MAX_KCAL || nums.slice(1).some((n) => n > MAX_MACRO)
+          ? `Valor demasiado alto (máximo ${MAX_KCAL} kcal y ${MAX_MACRO} g por macro).`
+          : '';
+
+  const canSave = form.name.trim() !== '' && form.calories !== '' && !validationError;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -149,6 +160,8 @@ export function PresetsTab() {
             <Input type="number" min="0" step="0.1" value={form.fats} onChange={setField('fats')} className="w-full" />
           </div>
         </div>
+
+        {validationError && <p className="text-xs text-red-400">{validationError}</p>}
 
         <div className="flex gap-2">
           {editingId && (

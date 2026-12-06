@@ -3,6 +3,10 @@ import { Dumbbell, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { MAX_KCAL } from './MealForm';
+
+const MAX_WORKOUT_NAME = 100;
+const MAX_MINUTES = 1440;
 
 // MET aproximados (compendio de actividad física). Calorías = MET x peso (kg) x horas
 export const WORKOUT_TYPES = [
@@ -45,11 +49,21 @@ export function WorkoutCard() {
   const computedKcal = Math.round(type.met * (Number(userWeight) || 0) * (minutesNum / 60));
   const kcalValue = kcalOverride ?? String(computedKcal);
 
+  const validationError =
+    typeId === 'other' && customName.trim().length > MAX_WORKOUT_NAME
+      ? `El nombre es muy largo (máximo ${MAX_WORKOUT_NAME} caracteres).`
+      : minutesNum > MAX_MINUTES
+        ? `La duración no puede pasar de ${MAX_MINUTES} minutos.`
+        : Number(kcalValue) > MAX_KCAL
+          ? `Las calorías no pueden pasar de ${MAX_KCAL} kcal.`
+          : '';
+
   const canSave =
-    minutesNum > 0 &&
+    minutesNum >= 1 &&
     Number(kcalValue) >= 0 &&
     kcalValue !== '' &&
-    (typeId !== 'other' || customName.trim() !== '');
+    (typeId !== 'other' || customName.trim() !== '') &&
+    !validationError;
 
   const resetForm = () => {
     setTypeId('weights');
@@ -184,7 +198,7 @@ export function WorkoutCard() {
             Estimado con tu peso ({userWeight} kg). Si tu reloj o máquina te da otro número, escríbelo en calorías.
           </p>
 
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {(validationError || error) && <p className="text-xs text-red-400">{validationError || error}</p>}
 
           <Button type="submit" disabled={!canSave || saving} className="w-full">
             <Plus size={16} /> Guardar entrenamiento

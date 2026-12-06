@@ -4,9 +4,9 @@ import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 
-const MAX_NAME = 200;
-const MAX_KCAL = 20000;
-const MAX_MACRO = 5000;
+export const MAX_NAME = 200;
+export const MAX_KCAL = 20000;
+export const MAX_MACRO = 5000;
 const r1 = (n) => Math.round(n * 10) / 10;
 
 export function MealForm() {

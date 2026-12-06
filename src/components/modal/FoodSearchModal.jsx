@@ -3,6 +3,7 @@ import { Search, X, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../daily/MealForm';
 
 export function FoodSearchModal() {
   const { isSearchOpen, setIsSearchOpen, handleAddMeal } = useApp();
@@ -95,14 +96,18 @@ export function FoodSearchModal() {
     };
   };
 
+  const isTooHigh = (c) => c.calories > MAX_KCAL || [c.protein, c.carbs, c.fats].some((n) => n > MAX_MACRO);
+
   const onConfirm = async () => {
     if (!selectedFood || !(grams > 0)) return;
 
     const computed = calculateMacros(selectedFood, grams);
+    if (isTooHigh(computed)) return;
 
     try {
+      const suffix = ` (${grams}g)`;
       await handleAddMeal({
-        name: `${selectedFood.name} (${grams}g)`,
+        name: selectedFood.name.slice(0, MAX_NAME - suffix.length) + suffix,
         calories: computed.calories,
         protein: computed.protein,
         carbs: computed.carbs,
@@ -184,12 +189,19 @@ export function FoodSearchModal() {
             {(() => {
               const computed = calculateMacros(selectedFood, grams);
               return (
+                <>
+                {isTooHigh(computed) && (
+                  <p className="text-xs text-red-400">
+                    Cantidad demasiado alta (máximo {MAX_KCAL} kcal y {MAX_MACRO} g por macro). Reduce los gramos.
+                  </p>
+                )}
                 <div className="text-xs text-slate-300 flex justify-between bg-slate-900 p-3 rounded-lg border border-slate-800">
                   <span><strong>{computed.calories}</strong> kcal</span>
                   <span>P: {computed.protein}g</span>
                   <span>C: {computed.carbs}g</span>
                   <span>G: {computed.fats}g</span>
                 </div>
+                </>
               );
             })()}
 
@@ -197,7 +209,7 @@ export function FoodSearchModal() {
               <Button variant="ghost" onClick={() => setSelectedFood(null)} className="flex-1 border border-slate-800">
                 Atrás
               </Button>
-              <Button onClick={onConfirm} disabled={!(grams > 0)} className="flex-1">
+              <Button onClick={onConfirm} disabled={!(grams > 0) || isTooHigh(calculateMacros(selectedFood, grams))} className="flex-1">
                 <Plus size={16} /> Añadir
               </Button>
             </div>
