@@ -5,6 +5,8 @@ import { useUserSettings } from '../hooks/useUserSettings';
 import { useDailySummaries } from '../hooks/useDailySummaries';
 import { usePresets } from '../hooks/usePresets';
 import { useWorkouts } from '../hooks/useWorkouts';
+import { useRecentMeals } from '../hooks/useRecentMeals';
+import { pickSlotByTime } from '../lib/pickSlot';
 
 const AppContext = createContext();
 
@@ -85,10 +87,14 @@ function DataProvider({ auth, children }) {
     deleteWorkout,
   } = useWorkouts(uid, selectedDate);
 
-  // Comida seleccionada: si la elegida ya no existe, usa la primera
+  const { recentMeals, history: mealHistory } = useRecentMeals(uid);
+
+  // Comida seleccionada: la elegida a mano; si no, hoy infiere por hora, otros días la primera
   const currentSlotId = mealSlots.some((s) => s.id === activeSlotId)
     ? activeSlotId
-    : mealSlots[0]?.id;
+    : isToday
+      ? pickSlotByTime(mealSlots, mealHistory, new Date())
+      : mealSlots[0]?.id;
 
   // Totales de comida
   const totalCal = meals.reduce((sum, m) => sum + Number(m.calories || 0), 0);
@@ -175,6 +181,7 @@ function DataProvider({ auth, children }) {
     handleAddMeal,
     updateMeal,
     deleteMeal,
+    recentMeals,
     goals,
     userWeight,
     loadingSettings,

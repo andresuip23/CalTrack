@@ -7,6 +7,7 @@ import { DayNav } from './components/daily/DayNav';
 import { DailySummary } from './components/daily/DailySummary';
 import { WorkoutCard } from './components/daily/WorkoutCard';
 import { SlotSelector } from './components/daily/SlotSelector';
+import { RecentMeals } from './components/daily/RecentMeals';
 import { MealForm } from './components/daily/MealForm';
 import { MealListBySlot } from './components/daily/MealListBySlot';
 import { PresetsTab } from './components/presets/PresetsTab';
@@ -33,6 +34,7 @@ function MainContent() {
             <DailySummary />
             <WorkoutCard />
             <SlotSelector />
+            <RecentMeals />
             <MealForm />
             <MealListBySlot />
           </>
