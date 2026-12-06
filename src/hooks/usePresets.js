@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
+import { settle } from '../lib/write';
 
 export function usePresets(uid) {
   const [presets, setPresets] = useState([]);
@@ -28,20 +29,20 @@ export function usePresets(uid) {
 
   const addPreset = async (data) => {
     if (!uid) return;
-    return await addDoc(collection(db, 'users', uid, 'presets'), {
+    await settle(addDoc(collection(db, 'users', uid, 'presets'), {
       ...data,
       createdAt: new Date(),
-    });
+    }));
   };
 
   const updatePreset = async (id, data) => {
     if (!uid) return;
-    await updateDoc(doc(db, 'users', uid, 'presets', id), data);
+    await settle(updateDoc(doc(db, 'users', uid, 'presets', id), data));
   };
 
   const deletePreset = async (id) => {
     if (!uid) return;
-    await deleteDoc(doc(db, 'users', uid, 'presets', id));
+    await settle(deleteDoc(doc(db, 'users', uid, 'presets', id)));
   };
 
   return { presets, loading, addPreset, updatePreset, deletePreset };

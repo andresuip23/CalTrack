@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-
-const MAX_NAME = 200;
-const MAX_KCAL = 20000;
-const MAX_MACRO = 5000;
+import { Alert } from '../ui/Alert';
+import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../../lib/limits';
 const r1 = (n) => Math.round(n * 10) / 10;
 
-export function MealForm() {
-  const { handleAddMeal, setIsSearchOpen } = useApp();
+export function ManualEntry({ slot, onAdded }) {
+  const { handleAddMeal } = useApp();
 
   const [mealName, setMealName] = useState('');
   const [calories, setCalories] = useState('');
@@ -59,13 +57,9 @@ export function MealForm() {
         protein: r1(prot),
         carbs: r1(carb),
         fats: r1(fat),
+        slot,
       });
-
-      setMealName('');
-      setCalories('');
-      setProtein('');
-      setCarbs('');
-      setFats('');
+      onAdded(name);
     } catch (err) {
       console.error('Error al guardar la comida:', err);
       setError('No se pudo guardar la comida. Inténtalo de nuevo.');
@@ -75,35 +69,29 @@ export function MealForm() {
   };
 
   return (
-    <div className="space-y-3">
-      <Button variant="secondary" className="w-full" onClick={() => setIsSearchOpen(true)}>
-        <Search size={18} /> Buscar alimento en la API (USDA)
+    <form onSubmit={onSubmit} className="space-y-3">
+      <Input
+        autoFocus
+        type="text"
+        maxLength={MAX_NAME}
+        placeholder="Nombre (ej. Huevos revueltos)"
+        value={mealName}
+        onChange={(e) => setMealName(e.target.value)}
+        className="w-full"
+      />
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <Input type="number" min="0" step="any" placeholder="Kcal" value={calories} onChange={(e) => setCalories(e.target.value)} className="num" />
+        <Input type="number" min="0" step="any" placeholder="Prot (g)" value={protein} onChange={(e) => setProtein(e.target.value)} className="num" />
+        <Input type="number" min="0" step="any" placeholder="Carb (g)" value={carbs} onChange={(e) => setCarbs(e.target.value)} className="num" />
+        <Input type="number" min="0" step="any" placeholder="Grasa (g)" value={fats} onChange={(e) => setFats(e.target.value)} className="num" />
+      </div>
+
+      {error && <Alert tone="error">{error}</Alert>}
+
+      <Button type="submit" disabled={saving} className="w-full">
+        <Plus size={16} /> {saving ? 'Guardando...' : 'Agregar'}
       </Button>
-
-      <form onSubmit={onSubmit} className="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl space-y-3">
-        <span className="text-xs font-semibold text-slate-400 block">Registro manual rápido</span>
-        <Input
-          type="text"
-          maxLength={MAX_NAME}
-          placeholder="Nombre (ej. Huevos revueltos)"
-          value={mealName}
-          onChange={(e) => setMealName(e.target.value)}
-          className="w-full"
-        />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          <Input type="number" min="0" step="any" placeholder="Kcal" value={calories} onChange={(e) => setCalories(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Prot (g)" value={protein} onChange={(e) => setProtein(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Carb (g)" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
-          <Input type="number" min="0" step="any" placeholder="Grasa (g)" value={fats} onChange={(e) => setFats(e.target.value)} />
-        </div>
-
-        {error && <p className="text-xs text-red-400">{error}</p>}
-
-        <Button type="submit" disabled={saving} className="w-full">
-          <Plus size={18} /> {saving ? 'Guardando...' : 'Agregar'}
-        </Button>
-      </form>
-    </div>
+    </form>
   );
 }

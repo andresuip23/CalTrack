@@ -1,7 +1,4 @@
-import React from 'react';
-import { Scale } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { Card } from '../ui/Card';
 import { ProgressBar } from '../ui/ProgressBar';
 
 const r1 = (n) => Math.round(Number(n || 0) * 10) / 10;
@@ -17,6 +14,7 @@ export function DailySummary() {
     effectiveCalGoal,
     creditedCalories,
     totalBurned,
+    isToday,
   } = useApp();
 
   const calGoal = Math.round(effectiveCalGoal || goals.calories);
@@ -25,56 +23,61 @@ export function DailySummary() {
   const over = remaining < 0;
 
   const macroConfigs = [
-    { label: 'Proteína', current: totalProt, target: goals.protein, color: 'bg-indigo-500' },
-    { label: 'Carbos', current: totalCarbs, target: goals.carbs, color: 'bg-amber-500' },
-    { label: 'Grasas', current: totalFats, target: goals.fats, color: 'bg-rose-500' },
+    { label: 'Proteína', current: totalProt, target: goals.protein },
+    { label: 'Carbos', current: totalCarbs, target: goals.carbs },
+    { label: 'Grasas', current: totalFats, target: goals.fats },
   ];
 
   return (
-    <section className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-      {/* Calorías totales */}
-      <div className="col-span-2 md:col-span-4 bg-slate-900/60 border border-slate-800 p-5 md:p-6 rounded-2xl">
-        <div className="flex justify-between items-end mb-2">
+    <section className="space-y-4">
+      <div>
+        <div className="flex justify-between items-end gap-4">
           <div>
-            <span className="text-xs uppercase tracking-wider text-slate-400">Consumo Diario</span>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-100">
-              {calEaten} <span className="text-sm md:text-lg font-normal text-slate-400">/ {calGoal} kcal</span>
-            </h2>
+            <span className="field-label">Consumido</span>
+            <p className="num text-5xl md:text-6xl font-semibold leading-none">
+              {calEaten}
+              <span className="text-base font-normal text-mute"> / {calGoal} kcal</span>
+            </p>
           </div>
-          <span className={`text-xs md:text-sm font-semibold ${over ? 'text-amber-400' : 'text-emerald-400'}`}>
-            {over ? `${Math.abs(remaining)} kcal de más` : `${remaining} kcal restantes`}
-          </span>
+          <div className="text-right">
+            <p className={`num text-2xl font-semibold leading-none ${over ? 'text-danger' : 'text-accent'}`}>
+              {Math.abs(remaining)}
+            </p>
+            <span className="text-xs text-mute">{over ? 'kcal de más' : 'kcal restantes'}</span>
+          </div>
         </div>
 
-        <ProgressBar value={calEaten} max={calGoal} height="h-3" />
+        <div className="mt-3">
+          <ProgressBar value={calEaten} max={calGoal} height="h-2" />
+        </div>
 
         {creditedCalories > 0 && (
-          <p className="text-xs text-slate-400 mt-2">
-            Meta base {Math.round(goals.calories)} + <span className="text-emerald-400">{creditedCalories} kcal</span> por ejercicio
-            {totalBurned > 0 && ` (quemaste ${Math.round(totalBurned)})`}
+          <p className="text-xs text-mute mt-2">
+            Meta base <span className="num">{Math.round(goals.calories)}</span> + <span className="num text-fg">{creditedCalories}</span> kcal por ejercicio
+            {totalBurned > 0 && <> (quemaste <span className="num">{Math.round(totalBurned)}</span>)</>}
           </p>
         )}
       </div>
 
-      {/* Macros */}
-      {macroConfigs.map((m) => (
-        <Card key={m.label} className="p-3.5 md:p-4">
-          <span className="text-xs text-slate-400">{m.label}</span>
-          <div className="text-base md:text-lg font-bold my-1">
-            {r1(m.current)}g <span className="text-xs font-normal text-slate-500">/ {m.target}g</span>
+      <div className="grid grid-cols-3 gap-4 border-t border-line pt-4">
+        {macroConfigs.map((m) => (
+          <div key={m.label} className="min-w-0">
+            <span className="text-xs text-mute">{m.label}</span>
+            <p className="num text-base my-1">
+              {r1(m.current)}
+              <span className="text-xs text-mute"> / {m.target} g</span>
+            </p>
+            <ProgressBar value={m.current} max={m.target} color="bg-fg/60" />
           </div>
-          <ProgressBar value={m.current} max={m.target} color={m.color} />
-        </Card>
-      ))}
+        ))}
+      </div>
 
-      {/* Peso */}
-      <Card className="p-3.5 md:p-4 flex items-center justify-between">
-        <div>
-          <span className="text-xs text-slate-400">Peso</span>
-          <div className="text-base md:text-lg font-bold">{userWeight} kg</div>
-        </div>
-        <Scale className="text-slate-600" size={20} />
-      </Card>
+      <div className="flex justify-between items-baseline border-t border-line pt-3 text-sm">
+        <span className="text-mute">
+          Peso{!isToday && <span className="text-xs"> (actual)</span>}
+        </span>
+        <span className="num">{userWeight} kg</span>
+      </div>
     </section>
   );
 }

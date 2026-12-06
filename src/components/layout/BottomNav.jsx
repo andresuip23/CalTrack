@@ -1,31 +1,36 @@
-import React from 'react';
-import { Flame, Utensils, Calendar, Settings } from 'lucide-react';
+import { CalendarDays, Utensils, ChartColumn, Settings } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
+const navItems = [
+  { id: 'daily', label: 'Hoy', icon: CalendarDays },
+  { id: 'presets', label: 'Mis comidas', icon: Utensils },
+  { id: 'weekly', label: 'Semana', icon: ChartColumn },
+  { id: 'settings', label: 'Ajustes', icon: Settings },
+];
+
+// Barra inferior en móvil, lateral en escritorio (misma lista)
 export function BottomNav() {
   const { activeTab, setActiveTab } = useApp();
 
-  const navItems = [
-    { id: 'daily', label: 'Hoy', icon: Flame },
-    { id: 'presets', label: 'Mis comidas', icon: Utensils },
-    { id: 'weekly', label: 'Semana', icon: Calendar },
-    { id: 'settings', label: 'Ajustes', icon: Settings },
-  ];
-
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-slate-950/90 backdrop-blur-md border-t border-slate-800 px-4 py-2 flex justify-around items-center z-40">
+    <nav
+      aria-label="Principal"
+      className="fixed bottom-0 inset-x-0 z-40 flex bg-bg border-t border-line pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-52 md:flex-col md:gap-1 md:border-t-0 md:border-r md:p-3 md:pt-16"
+    >
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;
         return (
           <button
             key={item.id}
+            type="button"
             onClick={() => setActiveTab(item.id)}
-            className={`flex flex-col items-center gap-1 text-xs font-medium py-1 transition-colors ${
-              isActive ? 'text-emerald-400' : 'text-slate-500'
+            aria-current={isActive ? 'page' : undefined}
+            className={`flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-3 min-h-14 md:min-h-10 md:px-3 rounded-md text-xs md:text-sm transition-colors ${
+              isActive ? 'text-accent md:bg-surface' : 'text-mute hover:text-fg'
             }`}
           >
-            <Icon size={20} />
+            <Icon size={18} />
             <span>{item.label}</span>
           </button>
         );

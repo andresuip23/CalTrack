@@ -1,9 +1,4 @@
-import React from 'react';
-
+// Sección plana: separada por línea fina, sin fondo ni borde propio
 export function Card({ children, className = '' }) {
-  return (
-    <div className={`bg-slate-900/40 border border-slate-800 p-4 rounded-xl ${className}`}>
-      {children}
-    </div>
-  );
+  return <section className={`border-t border-line pt-4 ${className}`}>{children}</section>;
 }

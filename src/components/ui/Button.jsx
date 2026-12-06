@@ -1,16 +1,16 @@
-import React from 'react';
-
 export function Button({ children, variant = 'primary', className = '', ...props }) {
-  const baseStyles = 'font-semibold rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50';
-  
+  const base = 'font-medium rounded-md transition-colors flex items-center justify-center gap-2 disabled:opacity-40 text-sm min-h-11 md:min-h-9';
+
   const variants = {
-    primary: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-2.5 px-4 text-sm',
-    secondary: 'bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-400 py-3.5 px-4 text-sm',
-    ghost: 'p-2 text-slate-600 hover:text-rose-400',
+    primary: 'bg-accent text-bg hover:brightness-110 px-4',
+    secondary: 'bg-surface border border-line text-fg hover:border-mute px-4',
+    ghost: 'text-mute hover:text-fg px-3',
+    // solo icono: objetivo táctil 44px en móvil
+    icon: 'text-mute hover:text-fg min-w-11 md:min-w-9 shrink-0',
   };
 
   return (
-    <button className={`${baseStyles} ${variants[variant]} ${className}`} {...props}>
+    <button className={`${base} ${variants[variant]} ${className}`} {...props}>
       {children}
     </button>
   );

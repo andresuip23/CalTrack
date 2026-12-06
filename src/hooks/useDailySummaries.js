@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { collection, doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
+import { settle } from '../lib/write';
 
 const round1 = (n) => Math.round(Number(n || 0) * 10) / 10;
 
@@ -29,7 +30,7 @@ export function useDailySummaries(uid) {
   // totals: { calories, protein, carbs, fats, burned, minutes }
   const updateDailySummary = async (dateStr, totals, weight) => {
     if (!uid) return;
-    await setDoc(
+    await settle(setDoc(
       doc(db, 'users', uid, 'daily_summaries', dateStr),
       {
         date: dateStr,
@@ -39,10 +40,11 @@ export function useDailySummaries(uid) {
         fats: round1(totals.fats),
         burned: Math.round(Number(totals.burned || 0)),
         exerciseMinutes: Math.round(Number(totals.minutes || 0)),
-        weight: weight,
+        // undefined = no tocar el peso guardado de ese día
+        ...(weight !== undefined && { weight }),
       },
       { merge: true }
-    );
+    ));
   };
 
   return { weeklyLogs, loading, updateDailySummary };

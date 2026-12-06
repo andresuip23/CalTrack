@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Card } from '../ui/Card';
+import { Chip } from '../ui/Chip';
 
 const SUGGESTIONS = ['Media mañana', 'Snack pre entreno', 'Snack post entreno', 'Merienda'];
 
@@ -11,13 +13,12 @@ const newId = () => `slot_${Date.now()}_${Math.random().toString(36).slice(2, 6)
 export function MealSlotsEditor() {
   const { mealSlots, updateMealSlots } = useApp();
 
-  const [draft, setDraft] = useState(mealSlots);
+  // null = sin ediciones: se muestra lo del servidor y sigue sus cambios
+  const [edits, setEdits] = useState(null);
+  const draft = edits ?? mealSlots;
+  const setDraft = (fn) => setEdits((prev) => fn(prev ?? mealSlots));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setDraft(mealSlots);
-  }, [mealSlots]);
 
   const rename = (id, name) =>
     setDraft((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
@@ -48,6 +49,7 @@ export function MealSlotsEditor() {
     setSaving(true);
     try {
       await updateMealSlots(cleaned);
+      setEdits(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
@@ -61,10 +63,10 @@ export function MealSlotsEditor() {
   const availableSuggestions = SUGGESTIONS.filter((s) => !existingNames.includes(s.toLowerCase()));
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+    <Card className="space-y-4">
       <div>
-        <h3 className="font-bold text-slate-100">Comidas del día</h3>
-        <p className="text-xs text-slate-400 mt-1">
+        <h3 className="text-sm font-semibold">Comidas del día</h3>
+        <p className="text-xs text-mute mt-1">
           Configura cuántas veces comes al día y cómo se llama cada una ({draft.length} actualmente).
           Si borras una, las comidas de hoy que tenía pasan a "Sin clasificar".
         </p>
@@ -72,64 +74,41 @@ export function MealSlotsEditor() {
 
       <div className="space-y-2">
         {draft.map((slot, index) => (
-          <div key={slot.id} className="flex items-center gap-2">
+          <div key={slot.id} className="flex items-center gap-1">
             <Input
               type="text"
               placeholder="Nombre de la comida"
               value={slot.name}
               onChange={(e) => rename(slot.id, e.target.value)}
-              className="flex-1"
+              className="flex-1 min-w-0"
             />
-            <button
-              type="button"
-              onClick={() => move(index, -1)}
-              disabled={index === 0}
-              className="p-2 text-slate-500 hover:text-slate-200 disabled:opacity-30 transition-colors"
-              aria-label="Subir"
-            >
+            <Button variant="icon" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Subir">
               <ChevronUp size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => move(index, 1)}
-              disabled={index === draft.length - 1}
-              className="p-2 text-slate-500 hover:text-slate-200 disabled:opacity-30 transition-colors"
-              aria-label="Bajar"
-            >
+            </Button>
+            <Button variant="icon" onClick={() => move(index, 1)} disabled={index === draft.length - 1} aria-label="Bajar">
               <ChevronDown size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => remove(slot.id)}
-              disabled={draft.length <= 1}
-              className="p-2 text-slate-500 hover:text-red-400 disabled:opacity-30 transition-colors"
-              aria-label="Borrar"
-            >
+            </Button>
+            <Button variant="icon" className="hover:text-danger" onClick={() => remove(slot.id)} disabled={draft.length <= 1} aria-label="Borrar">
               <Trash2 size={16} />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="ghost" onClick={() => add('')} className="border border-slate-800">
+        <Button type="button" variant="secondary" onClick={() => add('')}>
           <Plus size={16} /> Añadir comida
         </Button>
         {availableSuggestions.map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => add(name)}
-            className="px-3 py-1.5 rounded-full text-xs border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600 transition-colors"
-          >
+          <Chip key={name} onClick={() => add(name)}>
             + {name}
-          </button>
+          </Chip>
         ))}
       </div>
 
       <Button onClick={handleSave} disabled={!canSave || saving} className="w-full">
         {saved ? 'Guardado ✓' : saving ? 'Guardando...' : 'Guardar comidas del día'}
       </Button>
-    </div>
+    </Card>
   );
 }

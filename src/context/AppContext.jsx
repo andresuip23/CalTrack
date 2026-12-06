@@ -5,8 +5,18 @@ import { useUserSettings } from '../hooks/useUserSettings';
 import { useDailySummaries } from '../hooks/useDailySummaries';
 import { usePresets } from '../hooks/usePresets';
 import { useWorkouts } from '../hooks/useWorkouts';
+import { useRecentMeals } from '../hooks/useRecentMeals';
+import { pickSlotByTime } from '../lib/pickSlot';
+import { prevDayStr } from '../lib/repeatDay';
 
 const AppContext = createContext();
+
+// Fecha local (toISOString usaba UTC y desde las 7 p.m. caía en el día siguiente)
+const dayStr = (offset = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toLocaleDateString('en-CA');
+};
 
 function Splash({ message, detail }) {
   return (
@@ -21,21 +31,47 @@ function Splash({ message, detail }) {
 // el usuario (iniciar o cerrar sesión), así nunca se mezclan datos de dos cuentas.
 function DataProvider({ auth, children }) {
   const [activeTab, setActiveTab] = useState('daily');
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // null = cerrado; { slotId } = abierto con ese tiempo preseleccionado (undefined = el actual)
+  const [addSheet, setAddSheet] = useState(null);
   const [activeSlotId, setActiveSlotId] = useState(null);
 
   const uid = auth.user.uid;
 
-  // Fecha local (toISOString usaba UTC y desde las 7 p.m. caía en el día siguiente)
-  const todayStr = new Date().toLocaleDateString('en-CA');
+  // Se refresca al cruzar medianoche (timer) y al volver a la pestaña (el timer puede dormirse)
+  const [todayStr, setTodayStr] = useState(dayStr);
+  useEffect(() => {
+    const refresh = () => setTodayStr(dayStr());
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = setTimeout(refresh, next - now + 1000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [todayStr]);
 
-  const { meals, loading: loadingMeals, addMeal, deleteMeal } = useMeals(uid, todayStr);
+  // pickedDate null = "hoy" (sigue al nuevo hoy tras medianoche); fuera de rango cae a hoy
+  const [pickedDate, setPickedDate] = useState(null);
+  const minDate = dayStr(-6);
+  const selectedDate =
+    pickedDate && pickedDate >= minDate && pickedDate <= todayStr ? pickedDate : todayStr;
+  const isToday = selectedDate === todayStr;
+  const setSelectedDate = (d) => {
+    if (d === todayStr) setPickedDate(null);
+    else if (d >= minDate && d < todayStr) setPickedDate(d);
+  };
+
+  const { meals, loading: loadingMeals, addMeal, addMeals, updateMeal, deleteMeal } = useMeals(uid, selectedDate);
+  // Solo lectura, para "repetir del día anterior"; no entra en totales ni resumen
+  const { meals: prevDayMeals } = useMeals(uid, prevDayStr(selectedDate));
   const {
     goals,
     userWeight,
     mealSlots,
     exerciseCredit,
     loading: loadingSettings,
+    settingsError,
     updateSettings,
     updateMealSlots,
     updateExerciseCredit,
@@ -53,12 +89,16 @@ function DataProvider({ auth, children }) {
     loading: loadingWorkouts,
     addWorkout,
     deleteWorkout,
-  } = useWorkouts(uid, todayStr);
+  } = useWorkouts(uid, selectedDate);
 
-  // Comida seleccionada: si la elegida ya no existe, usa la primera
+  const { recentMeals, history: mealHistory } = useRecentMeals(uid);
+
+  // Comida seleccionada: la elegida a mano; si no, hoy infiere por hora, otros días la primera
   const currentSlotId = mealSlots.some((s) => s.id === activeSlotId)
     ? activeSlotId
-    : mealSlots[0]?.id;
+    : isToday
+      ? pickSlotByTime(mealSlots, mealHistory, new Date())
+      : mealSlots[0]?.id;
 
   // Totales de comida
   const totalCal = meals.reduce((sum, m) => sum + Number(m.calories || 0), 0);
@@ -78,9 +118,10 @@ function DataProvider({ auth, children }) {
 
   // Mantiene el resumen diario sincronizado al agregar o borrar comidas y entrenamientos
   useEffect(() => {
-    if (!uid || loadingMeals || loadingSettings || loadingWorkouts) return;
+    // settingsError: userWeight sería el valor por defecto y pisaría el peso real
+    if (!uid || loadingMeals || loadingSettings || settingsError || loadingWorkouts) return;
     updateDailySummary(
-      todayStr,
+      selectedDate,
       {
         calories: totalCal,
         protein: totalProt,
@@ -89,11 +130,14 @@ function DataProvider({ auth, children }) {
         burned: totalBurned,
         minutes: totalWorkoutMinutes,
       },
-      userWeight
+      // días pasados: no pisar el peso guardado de ese día
+      isToday ? userWeight : undefined
     );
   }, [
     uid,
-    todayStr,
+    settingsError,
+    selectedDate,
+    isToday,
     totalCal,
     totalProt,
     totalCarbs,
@@ -117,10 +161,15 @@ function DataProvider({ auth, children }) {
 
   const value = {
     todayStr,
+    selectedDate,
+    setSelectedDate,
+    isToday,
+    minDate,
     activeTab,
     setActiveTab,
-    isSearchOpen,
-    setIsSearchOpen,
+    addSheet,
+    openAdd: (slotId) => setAddSheet({ slotId }),
+    closeAdd: () => setAddSheet(null),
     // Cuenta
     user: auth.user,
     isAnonymous: auth.user.isAnonymous,
@@ -135,10 +184,15 @@ function DataProvider({ auth, children }) {
     meals,
     loadingMeals,
     handleAddMeal,
+    addMeals,
+    prevDayMeals,
+    updateMeal,
     deleteMeal,
+    recentMeals,
     goals,
     userWeight,
     loadingSettings,
+    settingsError,
     handleSaveSettings,
     weeklyLogs,
     loadingSummaries,
