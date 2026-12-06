@@ -65,5 +65,7 @@ src/
 | 1 | Ajustes pisan metas (+ efecto resumen no pisa peso) | hecho | 41d17f1 |
 | 2 | Borrador tiempos de comida | hecho | e54e129 |
 | 3 | `daily_summaries` sin date | hecho | 41d17f1 |
-| 4 | Errores sin capturar | pendiente | |
-| 5 | USDA `res.ok` | pendiente | |
+| 4 | Errores sin capturar | hecho | cd1f765 |
+| 5 | USDA `res.ok` | hecho | cd1f765 |
+
+Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
