@@ -36,6 +36,7 @@ function DataProvider({ auth, children }) {
     mealSlots,
     exerciseCredit,
     loading: loadingSettings,
+    settingsError,
     updateSettings,
     updateMealSlots,
     updateExerciseCredit,
@@ -78,7 +79,8 @@ function DataProvider({ auth, children }) {
 
   // Mantiene el resumen diario sincronizado al agregar o borrar comidas y entrenamientos
   useEffect(() => {
-    if (!uid || loadingMeals || loadingSettings || loadingWorkouts) return;
+    // settingsError: userWeight sería el valor por defecto y pisaría el peso real
+    if (!uid || loadingMeals || loadingSettings || settingsError || loadingWorkouts) return;
     updateDailySummary(
       todayStr,
       {
@@ -93,6 +95,7 @@ function DataProvider({ auth, children }) {
     );
   }, [
     uid,
+    settingsError,
     todayStr,
     totalCal,
     totalProt,
@@ -139,6 +142,7 @@ function DataProvider({ auth, children }) {
     goals,
     userWeight,
     loadingSettings,
+    settingsError,
     handleSaveSettings,
     weeklyLogs,
     loadingSummaries,

@@ -158,12 +158,21 @@ function SettingsFormInner({ currentGoals, currentWeight, onSave }) {
 }
 
 export function SettingsForm() {
-  const { goals, userWeight, loadingSettings, handleSaveSettings } = useApp();
+  const { goals, userWeight, loadingSettings, settingsError, handleSaveSettings } = useApp();
 
   // Espera a que lleguen los ajustes reales: si no, el formulario arrancaría con
   // los valores por defecto y al guardar podría pisar tus metas verdaderas
   if (loadingSettings) {
     return <p className="text-center text-xs text-slate-500 py-4">Cargando ajustes...</p>;
+  }
+
+  // Si falló la lectura, los valores son los de por defecto: no permitir guardar encima
+  if (settingsError) {
+    return (
+      <p className="text-center text-xs text-red-400 py-4">
+        No se pudieron cargar tus ajustes. Recarga la página para editarlos.
+      </p>
+    );
   }
 
   return (

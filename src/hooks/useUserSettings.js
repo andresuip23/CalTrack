@@ -17,6 +17,7 @@ export function useUserSettings(uid) {
   const [mealSlots, setMealSlots] = useState(DEFAULT_MEAL_SLOTS);
   const [exerciseCredit, setExerciseCredit] = useState(DEFAULT_EXERCISE_CREDIT);
   const [loading, setLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState(false);
 
   useEffect(() => {
     if (!uid) return;
@@ -39,6 +40,7 @@ export function useUserSettings(uid) {
       },
       (error) => {
         console.error('Error al obtener ajustes:', error);
+        setSettingsError(true);
         setLoading(false);
       }
     );
@@ -57,7 +59,7 @@ export function useUserSettings(uid) {
     if (todayStr) {
       await setDoc(
         doc(db, 'users', uid, 'daily_summaries', todayStr),
-        { weight: newWeight },
+        { date: todayStr, weight: newWeight },
         { merge: true }
       );
     }
@@ -87,6 +89,7 @@ export function useUserSettings(uid) {
     mealSlots,
     exerciseCredit,
     loading,
+    settingsError,
     updateSettings,
     updateMealSlots,
     updateExerciseCredit,
