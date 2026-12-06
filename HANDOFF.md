@@ -9,7 +9,7 @@ Actualizado: 2026-12-06 · Rama de trabajo: `dev`
 - **`implementador`** (Sonnet, `.claude/agents/implementador.md`): implementa una tarea concreta por vez; corre `npm run lint` y `npm run build` al terminar; no hace commit.
 - **Modos obligatorios** en los tres: **caveman** (respuestas tersas; MCP `caveman_compress/retrieve` para contenido largo) y **ponytail** (cambio mínimo completo, reutilizar antes de escribir, sin features no pedidas, cerrar con riesgos/no verificado).
 - **Git**: trabajo en `dev`, un commit por tarea (mensaje en español), PR `dev → main` lo abre/mergea el usuario. `.claude/` se versiona.
-- **Verificación**: gate = `npm run lint` + `npm run build`. Vitest solo para lógica pura nueva o corregida (cálculos, validaciones); se agrega con el primer fix que lo amerite.
+- **Verificación**: gate = `npm run lint` + `npm run build` + `node src/lib/*.check.mjs` (self-checks de lógica pura, sin framework). Vitest solo para lógica pura nueva o corregida (cálculos, validaciones); se agrega con el primer fix que lo amerite.
 - **Idioma**: UI y comunicación en español.
 
 ## Qué hace el proyecto
@@ -59,7 +59,7 @@ src/
 
 Tareas 1–6 y B hechas (ver registro). Pendiente:
 
-**Fase 1 — funcional**
+**Fase 1 — funcional** (hecha; requiere re-publicar `firestore.rules`)
 - 1a. Selector de día (últimos 7) en Hoy: meals/workouts/resumen por día seleccionado; `todayStr` se recalcula (corrige bug de medianoche).
 - 1b. Editar comida (nombre/kcal/macros/tiempo). Reglas: `update` en meals con `validMeal()` y `date` inmutable.
 - 1c. Recientes: últimas comidas distintas, repetir con 1 toque en el día/tiempo activo.
@@ -92,5 +92,7 @@ Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
 | 5 | USDA `res.ok` | hecho | cd1f765 |
 | 6 | Reglas Firestore versionadas | hecho | 9da6e59 |
 | B | Validación cliente = reglas (límites en `MealForm.jsx` exportados) | hecho | 8eb9f19 |
+| 1a-1b | Navegar 7 días + editar comida (reglas: update meals) | hecho | 65637ea |
+| 1c-1d | Recientes + tiempo de comida automático | hecho | 0201643 |
 
 Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
