@@ -48,16 +48,38 @@ src/
 - **Reglas de Firestore**: `firestore.rules` (solo dueño `users/{uid}`, validación de campos/rangos, resto denegado). Deploy aparte de Vercel: consola Firebase o `firebase deploy --only firestore:rules --project <id>`. Al cambiar campos o límites en código, actualizar reglas en el mismo commit.
 - **Hosting**: Vercel (solo frontend).
 
-## Próximos pasos (en orden)
+## Decisiones de producto (2026-12-06)
 
-1. **[bug, datos] Ajustes pisan metas reales si falla la lectura** — `useUserSettings.js:40-43` deja defaults + `loading=false`; `SettingsForm` permite guardar. Fix: exponer error y bloquear guardado.
-2. **[bug, datos] Borrador de tiempos de comida se pierde** — `MealSlotsEditor.jsx:18-20` resetea `draft` en cada snapshot (p. ej. al tocar switch de ejercicio). Fix: no resetear con cambios ajenos / sin cambios pendientes. Resuelve también el error de lint de esa línea.
-3. **[bug] Semana puede romper** — `updateSettings` (`useUserSettings.js:57-63`) puede crear `daily_summaries/{hoy}` sin `date`; `HistoryList.jsx:9` hace `b.date.localeCompare`. Fix: escribir `date` siempre.
-4. **[bug, UX] Errores sin capturar** — `FoodSearchModal` onConfirm, `PresetsTab` register/delete, `WorkoutCard` add, `deleteMeal`/`deleteWorkout`. Fix: catch + mensaje al usuario con el patrón existente.
-5. **[bug, UX] USDA no revisa `res.ok`** — `FoodSearchModal.jsx:42` muestra "Sin resultados" ante error/límite. Fix: chequear `res.ok` y mostrar error.
-6. ~~Reglas de Firestore~~ — versionadas en `firestore.rules` (fuente de verdad de límites). Validación del cliente debe coincidir con ellas.
-7. Lint en verde (quitar `import React` sin uso, mover `WORKOUT_TYPES`/`useApp` si hace falta).
-8. Menores: `todayStr` viejo tras medianoche (`AppContext.jsx:30`); gráfica compara con meta base, no efectiva; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
+- **Objetivo rector**: registrar en el menor tiempo posible (menos toques, menos pantallas).
+- **Visual**: dirección **B "Instrumento"** — oscuro sobrio, monocromo + 1 acento, sin degradados, sin tarjetas anidadas, tipografía numérica protagonista (cifras tabulares), denso.
+- **Plataforma**: mobile-first (uso principal), pero usable en escritorio (nav inferior en móvil, lateral/2 columnas en escritorio).
+- **Días anteriores**: ver/añadir/editar/borrar en los **últimos 7 días** (hoy − 6 … hoy). En días pasados el resumen diario no pisa el `weight` guardado.
+
+## Roadmap
+
+Tareas 1–6 y B hechas (ver registro). Pendiente:
+
+**Fase 1 — funcional**
+- 1a. Selector de día (últimos 7) en Hoy: meals/workouts/resumen por día seleccionado; `todayStr` se recalcula (corrige bug de medianoche).
+- 1b. Editar comida (nombre/kcal/macros/tiempo). Reglas: `update` en meals con `validMeal()` y `date` inmutable.
+- 1c. Recientes: últimas comidas distintas, repetir con 1 toque en el día/tiempo activo.
+- 1d. Tiempo de comida automático por hora (según historial; fallback primer tiempo).
+
+**Fase 2 — rediseño B + "Añadir" único**
+- Sistema visual (tokens en `index.css` con `@theme` de Tailwind, tipografía), layout responsive.
+- Un solo flujo Añadir: busca en presets + recientes + USDA/Open Food Facts; número solo = kcal rápidas; porciones ×0.5/×1.5/×2 en presets.
+
+**Fase 3 — rapidez extra**
+- Copiar tiempo de comida de ayer (1 toque).
+- PWA instalable + caché offline de Firestore.
+- Open Food Facts (búsqueda en español) + código de barras (`BarcodeDetector`: Chrome Android sí, Safari iOS no).
+
+**Deuda (después de fases)**
+- Lint en verde (`import React` sin uso, `react-refresh` en `AppContext`/`WorkoutCard`, deps del efecto resumen).
+- Gráfica compara con meta base, no efectiva; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
+- Riesgo: si `handleAddMeal` rechaza tras escribir, reintentar puede duplicar.
+
+Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
 
 ## Registro de avance
 
