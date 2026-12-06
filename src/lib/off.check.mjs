@@ -1,6 +1,6 @@
 // Ejecutar: node src/lib/off.check.mjs
 import assert from 'node:assert/strict';
-import { parseBarcode, parseOffProduct } from './off.js';
+import { fetchOffProduct, parseBarcode, parseOffProduct } from './off.js';
 import { parseQuickKcal } from './addSearch.js';
 
 assert.equal(parseBarcode('7501234567890'), '7501234567890');
@@ -21,4 +21,8 @@ assert.equal(kj.protein, 0);
 assert.equal(parseOffProduct({ code: '3', product_name: 'Y', nutriments: {} }), null);
 assert.equal(parseOffProduct({ code: '4' }), null);
 assert.equal(parseOffProduct(null), null);
+// código no numérico (rawValue del escáner) no llega a fetch
+globalThis.fetch = () => { throw new Error('no debe llamar fetch'); };
+assert.equal(await fetchOffProduct('../../x?y=1'), null);
+assert.equal(await fetchOffProduct('12345'), null);
 console.log('off ok');

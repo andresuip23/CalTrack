@@ -58,6 +58,8 @@ export async function searchOff(q, signal) {
 
 // null si no existe o no tiene kcal
 export async function fetchOffProduct(code, signal) {
+  // el escáner entrega rawValue sin validar: solo dígitos antes de armar la URL
+  if (!/^\d{8,14}$/.test(String(code))) return null;
   const data = await getJson(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`, signal);
   return data.status === 1 ? parseOffProduct(data.product) : null;
 }
