@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, addDoc, updateDoc, deleteDoc, doc, query, where, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, writeBatch, updateDoc, deleteDoc, doc, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 
 export function useMeals(uid, date) {
@@ -35,6 +35,19 @@ export function useMeals(uid, date) {
     });
   };
 
+  // Todas o ninguna (batch atómico)
+  const addMeals = async (list) => {
+    if (!uid || list.length === 0) return;
+    const batch = writeBatch(db);
+    const createdAt = new Date();
+    list.forEach(({ name, calories, protein, carbs, fats, slot }) => {
+      batch.set(doc(collection(db, 'users', uid, 'meals')), {
+        name, calories, protein, carbs, fats, slot, date, createdAt
+      });
+    });
+    await batch.commit();
+  };
+
   // Nunca toca date ni createdAt (las reglas lo exigen)
   const updateMeal = async (id, { name, calories, protein, carbs, fats, slot }) => {
     if (!uid) return;
@@ -49,5 +62,5 @@ export function useMeals(uid, date) {
   const loading = data.date !== date;
   const meals = loading ? [] : data.list;
 
-  return { meals, loading, addMeal, updateMeal, deleteMeal };
+  return { meals, loading, addMeal, addMeals, updateMeal, deleteMeal };
 }

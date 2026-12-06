@@ -7,6 +7,7 @@ import { usePresets } from '../hooks/usePresets';
 import { useWorkouts } from '../hooks/useWorkouts';
 import { useRecentMeals } from '../hooks/useRecentMeals';
 import { pickSlotByTime } from '../lib/pickSlot';
+import { prevDayStr } from '../lib/repeatDay';
 
 const AppContext = createContext();
 
@@ -61,7 +62,9 @@ function DataProvider({ auth, children }) {
     else if (d >= minDate && d < todayStr) setPickedDate(d);
   };
 
-  const { meals, loading: loadingMeals, addMeal, updateMeal, deleteMeal } = useMeals(uid, selectedDate);
+  const { meals, loading: loadingMeals, addMeal, addMeals, updateMeal, deleteMeal } = useMeals(uid, selectedDate);
+  // Solo lectura, para "repetir del día anterior"; no entra en totales ni resumen
+  const { meals: prevDayMeals } = useMeals(uid, prevDayStr(selectedDate));
   const {
     goals,
     userWeight,
@@ -181,6 +184,8 @@ function DataProvider({ auth, children }) {
     meals,
     loadingMeals,
     handleAddMeal,
+    addMeals,
+    prevDayMeals,
     updateMeal,
     deleteMeal,
     recentMeals,

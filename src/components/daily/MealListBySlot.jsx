@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
+import { Alert } from '../ui/Alert';
+import { slotSummary } from '../../lib/repeatDay';
 import { Input, Select } from '../ui/Input';
 import { MAX_NAME, MAX_KCAL, MAX_MACRO } from '../../lib/limits';
 
@@ -77,7 +79,9 @@ function MealEditForm({ meal, slots, onDone }) {
 }
 
 export function MealListBySlot() {
-  const { meals, loadingMeals, mealSlots, deleteMeal, openAdd } = useApp();
+  const { meals, loadingMeals, mealSlots, deleteMeal, openAdd, prevDayMeals, addMeals, isToday } = useApp();
+  const [repeatError, setRepeatError] = useState('');
+  const [repeating, setRepeating] = useState(false);
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState(null);
 
@@ -88,6 +92,19 @@ export function MealListBySlot() {
     } catch (err) {
       console.error('Error al borrar la comida:', err);
       setError('No se pudo borrar la comida. Inténtalo de nuevo.');
+    }
+  };
+
+  const handleRepeat = async (items) => {
+    setRepeatError('');
+    setRepeating(true);
+    try {
+      await addMeals(items);
+    } catch (err) {
+      console.error('Error al repetir comidas:', err);
+      setRepeatError('No se pudo repetir las comidas. Inténtalo de nuevo.');
+    } finally {
+      setRepeating(false);
     }
   };
 
@@ -102,8 +119,9 @@ export function MealListBySlot() {
       id: slot.id,
       name: slot.name,
       items: meals.filter((m) => m.slot === slot.id),
+      prev: slotSummary(prevDayMeals, slot.id),
     }))
-    .filter((g) => g.items.length > 0);
+    .filter((g) => g.items.length > 0 || g.prev.items.length > 0);
 
   const others = meals.filter((m) => !knownIds.has(m.slot));
   if (others.length > 0) {
@@ -113,6 +131,7 @@ export function MealListBySlot() {
   return (
     <div className="space-y-5">
       {error && <p className="text-sm text-danger">{error}</p>}
+      {repeatError && <Alert tone="error" onClose={() => setRepeatError('')}>{repeatError}</Alert>}
       {groups.map((group) => {
         const groupCal = group.items.reduce((sum, m) => sum + Number(m.calories || 0), 0);
         return (
@@ -128,6 +147,13 @@ export function MealListBySlot() {
                 )}
               </span>
             </div>
+
+            {group.items.length === 0 && (
+              <Button variant="secondary" className="w-full mt-2" disabled={repeating} onClick={() => handleRepeat(group.prev.items)}>
+                <Copy size={16} />
+                {repeating ? 'Copiando...' : `${isToday ? 'Repetir de ayer' : 'Repetir del día anterior'} · ${group.prev.items.length} · ${group.prev.kcal} kcal`}
+              </Button>
+            )}
 
             <div className="divide-y divide-line">
               {group.items.map((meal) =>
