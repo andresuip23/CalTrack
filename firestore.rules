@@ -1,0 +1,140 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funciones auxiliares ----------
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function inRange(v, min, max) {
+      return v is number && v >= min && v <= max;
+    }
+
+    function validDate(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // ---------- Validación por tipo de documento ----------
+    function validMeal() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'calories', 'protein', 'carbs', 'fats', 'slot', 'date', 'createdAt'])
+        && d.keys().hasAll(['name', 'calories', 'protein', 'carbs', 'fats', 'date', 'createdAt'])
+        && text(d.name, 1, 200)
+        && inRange(d.calories, 0, 20000)
+        && inRange(d.protein, 0, 5000)
+        && inRange(d.carbs, 0, 5000)
+        && inRange(d.fats, 0, 5000)
+        && validDate(d.date)
+        && (!('slot' in d) || text(d.slot, 1, 64))
+        && d.createdAt is timestamp;
+    }
+
+    function validPreset() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'calories', 'protein', 'carbs', 'fats', 'createdAt'])
+        && d.keys().hasAll(['name', 'calories', 'protein', 'carbs', 'fats'])
+        && text(d.name, 1, 200)
+        && inRange(d.calories, 0, 20000)
+        && inRange(d.protein, 0, 5000)
+        && inRange(d.carbs, 0, 5000)
+        && inRange(d.fats, 0, 5000)
+        && (!('createdAt' in d) || d.createdAt is timestamp);
+    }
+
+    function validWorkout() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['type', 'name', 'minutes', 'calories', 'date', 'createdAt'])
+        && d.keys().hasAll(['name', 'minutes', 'calories', 'date', 'createdAt'])
+        && text(d.name, 1, 100)
+        && (!('type' in d) || text(d.type, 1, 32))
+        && inRange(d.minutes, 1, 1440)
+        && inRange(d.calories, 0, 20000)
+        && validDate(d.date)
+        && d.createdAt is timestamp;
+    }
+
+    function validSummary(day) {
+      let d = request.resource.data;
+      return validDate(day)
+        && d.keys().hasOnly(['date', 'calories', 'protein', 'carbs', 'fats', 'burned', 'exerciseMinutes', 'weight'])
+        && (!('date' in d) || d.date == day)
+        && (!('calories' in d) || inRange(d.calories, 0, 100000))
+        && (!('protein' in d) || inRange(d.protein, 0, 20000))
+        && (!('carbs' in d) || inRange(d.carbs, 0, 20000))
+        && (!('fats' in d) || inRange(d.fats, 0, 20000))
+        && (!('burned' in d) || inRange(d.burned, 0, 50000))
+        && (!('exerciseMinutes' in d) || inRange(d.exerciseMinutes, 0, 10000))
+        && (!('weight' in d) || inRange(d.weight, 20, 500));
+    }
+
+    function validGoals(g) {
+      return g is map
+        && g.keys().hasOnly(['calories', 'protein', 'carbs', 'fats'])
+        && g.keys().hasAll(['calories', 'protein', 'carbs', 'fats'])
+        && inRange(g.calories, 500, 10000)
+        && inRange(g.protein, 0, 2000)
+        && inRange(g.carbs, 0, 2000)
+        && inRange(g.fats, 0, 2000);
+    }
+
+    function validExerciseCredit(c) {
+      return c is map
+        && c.keys().hasOnly(['enabled', 'percent'])
+        && c.keys().hasAll(['enabled', 'percent'])
+        && c.enabled is bool
+        && inRange(c.percent, 0, 100);
+    }
+
+    function validProfile() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['goals', 'weight', 'mealSlots', 'exerciseCredit'])
+        && (!('goals' in d) || validGoals(d.goals))
+        && (!('weight' in d) || inRange(d.weight, 20, 500))
+        && (!('mealSlots' in d) || (d.mealSlots is list && d.mealSlots.size() >= 1 && d.mealSlots.size() <= 20))
+        && (!('exerciseCredit' in d) || validExerciseCredit(d.exerciseCredit));
+    }
+
+    // ---------- Rutas ----------
+    match /users/{uid} {
+
+      // Comidas y entrenamientos: se crean y se borran, nunca se editan
+      match /meals/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validMeal();
+      }
+
+      match /workouts/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validWorkout();
+      }
+
+      // Comidas preestablecidas: sí se editan
+      match /presets/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPreset();
+      }
+
+      // Resúmenes y ajustes: se escriben, nunca se borran desde la app
+      match /daily_summaries/{day} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validSummary(day);
+      }
+
+      match /settings/profile {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validProfile();
+      }
+    }
+
+    // Todo lo demás, denegado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

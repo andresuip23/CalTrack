@@ -45,7 +45,8 @@ src/
 - `npm run build`: OK (aviso chunk 818 kB).
 - `npm run lint`: **27 problemas** tras tareas 1-3 (baseline 28) (27 errores, 1 warning). Mayoría `'React' is defined but never used`; además `setState` en efecto (`MealSlotsEditor.jsx:19`), `react-refresh/only-export-components` (`AppContext.jsx:203`, `WorkoutCard.jsx:8`), deps faltantes (`AppContext.jsx:94`).
 - Sin tests, sin CI, README es plantilla de Vite.
-- **Reglas de Firestore**: no están en el repo. **Pendiente del usuario**: verificar en consola Firebase e informar.
+- **Reglas de Firestore**: `firestore.rules` (solo dueño `users/{uid}`, validación de campos/rangos, resto denegado). Deploy aparte de Vercel: consola Firebase o `firebase deploy --only firestore:rules --project <id>`. Al cambiar campos o límites en código, actualizar reglas en el mismo commit.
+- **Hosting**: Vercel (solo frontend).
 
 ## Próximos pasos (en orden)
 
@@ -54,7 +55,7 @@ src/
 3. **[bug] Semana puede romper** — `updateSettings` (`useUserSettings.js:57-63`) puede crear `daily_summaries/{hoy}` sin `date`; `HistoryList.jsx:9` hace `b.date.localeCompare`. Fix: escribir `date` siempre.
 4. **[bug, UX] Errores sin capturar** — `FoodSearchModal` onConfirm, `PresetsTab` register/delete, `WorkoutCard` add, `deleteMeal`/`deleteWorkout`. Fix: catch + mensaje al usuario con el patrón existente.
 5. **[bug, UX] USDA no revisa `res.ok`** — `FoodSearchModal.jsx:42` muestra "Sin resultados" ante error/límite. Fix: chequear `res.ok` y mostrar error.
-6. **[pendiente usuario] Reglas de Firestore** — esperar confirmación; luego versionar `firestore.rules`.
+6. ~~Reglas de Firestore~~ — versionadas en `firestore.rules` (fuente de verdad de límites). Validación del cliente debe coincidir con ellas.
 7. Lint en verde (quitar `import React` sin uso, mover `WORKOUT_TYPES`/`useApp` si hace falta).
 8. Menores: `todayStr` viejo tras medianoche (`AppContext.jsx:30`); gráfica compara con meta base, no efectiva; validación de máximos en `PresetsTab`/gramos USDA; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
 
