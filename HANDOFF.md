@@ -67,7 +67,8 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 
 **Fase 2 — rediseño B + "Añadir" único**
 - ~~Sistema visual + layout responsive~~ (2a). Tokens en `src/index.css` (`bg surface line fg mute accent danger`, utilities `num`, `field-label`); primitivas `ui/` (Button, Card=sección plana, Input/Select, ProgressBar, Chip, Alert). Usar tokens, nunca hex sueltos.
-- Un solo flujo Añadir: busca en presets + recientes + USDA/Open Food Facts; número solo = kcal rápidas; porciones ×0.5/×1.5/×2 en presets.
+- ~~Añadir único~~ (2b): `modal/AddSheet.jsx` (+ `modal/ManualEntry.jsx`), abre con `openAdd(slotId)`. Lógica en `src/lib/addSearch.js`, límites en `src/lib/limits.js` (fuente única; deben coincidir con `firestore.rules`).
+- **Pendiente**: verificación visual en móvil 360px y escritorio.
 
 **Fase 3 — rapidez extra**
 - Copiar tiempo de comida de ayer (1 toque).
@@ -77,6 +78,7 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 **Deuda (después de fases)**
 - Lint: quedan 4 (`AppContext.jsx`: import React, deps del efecto resumen, react-refresh; `WorkoutCard.jsx` export `WORKOUT_TYPES`).
 - Gráfica compara con meta base, no efectiva; helpers `r1/fmt` duplicados; README real.
+- Menores 2b: reciente con sufijo ("Avena ×1.5") se re-escala; mismo nombre aparece en presets y recientes; "350.5" no cuenta como kcal rápidas.
 - Riesgo: si `handleAddMeal` rechaza tras escribir, reintentar puede duplicar.
 
 Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
@@ -95,5 +97,6 @@ Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
 | 1a-1b | Navegar 7 días + editar comida (reglas: update meals) | hecho | 65637ea |
 | 1c-1d | Recientes + tiempo de comida automático | hecho | 0201643 |
 | 2a | Rediseño B + layout responsive (sin verificación visual aún) | hecho | fc6ec22 |
+| 2b | Añadir único (AddSheet: presets/recientes/USDA/kcal rápidas/porciones/manual) | hecho | d870fea |
 
 Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
