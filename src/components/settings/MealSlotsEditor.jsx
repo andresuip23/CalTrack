@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../ui/Button';
@@ -11,13 +11,12 @@ const newId = () => `slot_${Date.now()}_${Math.random().toString(36).slice(2, 6)
 export function MealSlotsEditor() {
   const { mealSlots, updateMealSlots } = useApp();
 
-  const [draft, setDraft] = useState(mealSlots);
+  // null = sin ediciones: se muestra lo del servidor y sigue sus cambios
+  const [edits, setEdits] = useState(null);
+  const draft = edits ?? mealSlots;
+  const setDraft = (fn) => setEdits((prev) => fn(prev ?? mealSlots));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setDraft(mealSlots);
-  }, [mealSlots]);
 
   const rename = (id, name) =>
     setDraft((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
@@ -48,6 +47,7 @@ export function MealSlotsEditor() {
     setSaving(true);
     try {
       await updateMealSlots(cleaned);
+      setEdits(null);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
