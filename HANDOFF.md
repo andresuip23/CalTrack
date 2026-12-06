@@ -57,7 +57,7 @@ src/
 5. **[bug, UX] USDA no revisa `res.ok`** — `FoodSearchModal.jsx:42` muestra "Sin resultados" ante error/límite. Fix: chequear `res.ok` y mostrar error.
 6. ~~Reglas de Firestore~~ — versionadas en `firestore.rules` (fuente de verdad de límites). Validación del cliente debe coincidir con ellas.
 7. Lint en verde (quitar `import React` sin uso, mover `WORKOUT_TYPES`/`useApp` si hace falta).
-8. Menores: `todayStr` viejo tras medianoche (`AppContext.jsx:30`); gráfica compara con meta base, no efectiva; validación de máximos en `PresetsTab`/gramos USDA; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
+8. Menores: `todayStr` viejo tras medianoche (`AppContext.jsx:30`); gráfica compara con meta base, no efectiva; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
 
 ## Registro de avance
 
@@ -68,5 +68,7 @@ src/
 | 3 | `daily_summaries` sin date | hecho | 41d17f1 |
 | 4 | Errores sin capturar | hecho | cd1f765 |
 | 5 | USDA `res.ok` | hecho | cd1f765 |
+| 6 | Reglas Firestore versionadas | hecho | 9da6e59 |
+| B | Validación cliente = reglas (límites en `MealForm.jsx` exportados) | hecho | 8eb9f19 |
 
 Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
