@@ -17,6 +17,7 @@ export function DailySummary() {
     effectiveCalGoal,
     creditedCalories,
     totalBurned,
+    isToday,
   } = useApp();
 
   const calGoal = Math.round(effectiveCalGoal || goals.calories);
@@ -72,6 +73,7 @@ export function DailySummary() {
         <div>
           <span className="text-xs text-slate-400">Peso</span>
           <div className="text-base md:text-lg font-bold">{userWeight} kg</div>
+          {!isToday && <span className="text-[10px] text-slate-500">peso actual</span>}
         </div>
         <Scale className="text-slate-600" size={20} />
       </Card>

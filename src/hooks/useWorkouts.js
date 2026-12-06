@@ -2,16 +2,15 @@ import { useState, useEffect } from 'react';
 import { collection, addDoc, deleteDoc, doc, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 
-export function useWorkouts(uid, todayStr) {
-  const [workouts, setWorkouts] = useState([]);
-  const [loading, setLoading] = useState(true);
+export function useWorkouts(uid, date) {
+  const [data, setData] = useState({ date: null, list: [] });
 
   useEffect(() => {
-    if (!uid || !todayStr) return;
+    if (!uid || !date) return;
 
     const q = query(
       collection(db, 'users', uid, 'workouts'),
-      where('date', '==', todayStr)
+      where('date', '==', date)
     );
 
     const unsubscribe = onSnapshot(
@@ -19,23 +18,22 @@ export function useWorkouts(uid, todayStr) {
       (snapshot) => {
         const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        setWorkouts(list);
-        setLoading(false);
+        setData({ date, list });
       },
       (error) => {
         console.error('Error al obtener entrenamientos:', error);
-        setLoading(false);
+        setData({ date, list: [] });
       }
     );
 
     return () => unsubscribe();
-  }, [uid, todayStr]);
+  }, [uid, date]);
 
   const addWorkout = async (data) => {
     if (!uid) return;
     return await addDoc(collection(db, 'users', uid, 'workouts'), {
       ...data,
-      date: todayStr,
+      date: date,
       createdAt: new Date(),
     });
   };
@@ -44,6 +42,9 @@ export function useWorkouts(uid, todayStr) {
     if (!uid) return;
     await deleteDoc(doc(db, 'users', uid, 'workouts', id));
   };
+
+  const loading = data.date !== date;
+  const workouts = loading ? [] : data.list;
 
   return { workouts, loading, addWorkout, deleteWorkout };
 }

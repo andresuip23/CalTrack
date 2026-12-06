@@ -103,10 +103,13 @@ service cloud.firestore {
     // ---------- Rutas ----------
     match /users/{uid} {
 
-      // Comidas y entrenamientos: se crean y se borran, nunca se editan
+      // Comidas: se editan (date y createdAt inmutables). Entrenamientos: se crean y se borran
       match /meals/{id} {
         allow read, delete: if isOwner(uid);
         allow create: if isOwner(uid) && validMeal();
+        allow update: if isOwner(uid) && validMeal()
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.createdAt == resource.data.createdAt;
       }
 
       match /workouts/{id} {

@@ -39,7 +39,8 @@ export function useDailySummaries(uid) {
         fats: round1(totals.fats),
         burned: Math.round(Number(totals.burned || 0)),
         exerciseMinutes: Math.round(Number(totals.minutes || 0)),
-        weight: weight,
+        // undefined = no tocar el peso guardado de ese día
+        ...(weight !== undefined && { weight }),
       },
       { merge: true }
     );

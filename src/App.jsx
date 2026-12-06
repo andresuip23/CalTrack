@@ -3,6 +3,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/layout/Header';
 import { BottomNav } from './components/layout/BottomNav';
 import { AccountBanner } from './components/daily/AccountBanner';
+import { DayNav } from './components/daily/DayNav';
 import { DailySummary } from './components/daily/DailySummary';
 import { WorkoutCard } from './components/daily/WorkoutCard';
 import { SlotSelector } from './components/daily/SlotSelector';
@@ -28,6 +29,7 @@ function MainContent() {
         {activeTab === 'daily' && (
           <>
             <AccountBanner />
+            <DayNav />
             <DailySummary />
             <WorkoutCard />
             <SlotSelector />

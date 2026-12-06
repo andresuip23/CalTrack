@@ -112,7 +112,7 @@ export function WorkoutCard() {
     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-bold text-slate-100 flex items-center gap-2">
-          <Dumbbell size={18} className="text-emerald-400" /> Entrenamiento de hoy
+          <Dumbbell size={18} className="text-emerald-400" /> Entrenamiento del día
         </h3>
         <Button
           type="button"
@@ -211,7 +211,7 @@ export function WorkoutCard() {
       {loadingWorkouts ? (
         <p className="text-center text-xs text-slate-500 py-2">Cargando...</p>
       ) : workouts.length === 0 ? (
-        <p className="text-sm text-slate-500">Hoy no has registrado ejercicio.</p>
+        <p className="text-sm text-slate-500">No hay ejercicio registrado este día.</p>
       ) : (
         <div className="space-y-2">
           {workouts.map((w) => (
@@ -255,7 +255,7 @@ export function WorkoutCard() {
           <span className="text-emerald-400">+{creditedCalories} kcal</span>
         </div>
         <div className="flex justify-between font-semibold text-slate-100 border-t border-slate-800 pt-1.5">
-          <span>Meta de hoy</span>
+          <span>Meta del día</span>
           <span>{Math.round(effectiveCalGoal)} kcal</span>
         </div>
         <div className="flex justify-between text-slate-400">
