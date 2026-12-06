@@ -9,7 +9,7 @@ Actualizado: 2026-12-06 · Rama de trabajo: `dev`
 - **`implementador`** (Sonnet, `.claude/agents/implementador.md`): implementa una tarea concreta por vez; corre `npm run lint` y `npm run build` al terminar; no hace commit.
 - **Modos obligatorios** en los tres: **caveman** (respuestas tersas; MCP `caveman_compress/retrieve` para contenido largo) y **ponytail** (cambio mínimo completo, reutilizar antes de escribir, sin features no pedidas, cerrar con riesgos/no verificado).
 - **Git**: trabajo en `dev`, un commit por tarea (mensaje en español), PR `dev → main` lo abre/mergea el usuario. `.claude/` se versiona.
-- **Verificación**: gate = `npm run lint` + `npm run build` + `node src/lib/*.check.mjs` (self-checks de lógica pura, sin framework). Vitest solo para lógica pura nueva o corregida (cálculos, validaciones); se agrega con el primer fix que lo amerite.
+- **Verificación**: gate = `npm run lint` + `npm run build` + `for f in src/lib/*.check.mjs; do node $f; done` (self-checks de lógica pura, sin framework). Vitest solo para lógica pura nueva o corregida (cálculos, validaciones); se agrega con el primer fix que lo amerite.
 - **Idioma**: UI y comunicación en español.
 
 ## Qué hace el proyecto
@@ -70,7 +70,7 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 - ~~Añadir único~~ (2b): `modal/AddSheet.jsx` (+ `modal/ManualEntry.jsx`), abre con `openAdd(slotId)`. Lógica en `src/lib/addSearch.js`, límites en `src/lib/limits.js` (fuente única; deben coincidir con `firestore.rules`).
 - **Pendiente**: verificación visual en móvil 360px y escritorio.
 
-**Fase 3 — rapidez extra**
+**Fase 3 — rapidez extra** (hecha; sin verificación en dispositivo real: instalación PWA, offline, cámara)
 - Copiar tiempo de comida de ayer (1 toque).
 - PWA instalable + caché offline de Firestore.
 - Open Food Facts (búsqueda en español) + código de barras (`BarcodeDetector`: Chrome Android sí, Safari iOS no).
@@ -79,6 +79,8 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 - Lint: quedan 4 (`AppContext.jsx`: import React, deps del efecto resumen, react-refresh; `WorkoutCard.jsx` export `WORKOUT_TYPES`).
 - Gráfica compara con meta base, no efectiva; helpers `r1/fmt` duplicados; README real.
 - Menores 2b: reciente con sufijo ("Avena ×1.5") se re-escala; mismo nombre aparece en presets y recientes; "350.5" no cuenta como kcal rápidas.
+- Offline: rechazos del servidor al reconectar solo van a `console.error`; wifi cautivo (`navigator.onLine` true) aún cuelga la UI.
+- Búsqueda OFF (`search.pl`) no validada contra la API real (sí la de producto por código).
 - Riesgo: si `handleAddMeal` rechaza tras escribir, reintentar puede duplicar.
 
 Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
@@ -98,5 +100,9 @@ Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
 | 1c-1d | Recientes + tiempo de comida automático | hecho | 0201643 |
 | 2a | Rediseño B + layout responsive (sin verificación visual aún) | hecho | fc6ec22 |
 | 2b | Añadir único (AddSheet: presets/recientes/USDA/kcal rápidas/porciones/manual) | hecho | d870fea |
+| 3a | Repetir tiempo de comida del día anterior (writeBatch) | hecho | d06ff22 |
+| 3c | Open Food Facts + código de barras (texto y cámara) | hecho | 54125f3 |
+| 3b | PWA instalable (vite-plugin-pwa) + caché local Firestore | hecho | 9d9add5 |
+| 3b' | Escrituras offline no cuelgan la UI (`src/lib/write.js` settle) | hecho | dd15757 |
 
 Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
