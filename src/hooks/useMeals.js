@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { collection, addDoc, writeBatch, updateDoc, deleteDoc, doc, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
+import { settle } from '../lib/write';
 
 export function useMeals(uid, date) {
   // Guarda para qué día son los datos: al cambiar de día, loading vuelve a true sin setState en el efecto
@@ -28,11 +29,11 @@ export function useMeals(uid, date) {
 
   const addMeal = async (mealData) => {
     if (!uid) return;
-    return await addDoc(collection(db, 'users', uid, 'meals'), {
+    await settle(addDoc(collection(db, 'users', uid, 'meals'), {
       ...mealData,
       date: date,
       createdAt: new Date()
-    });
+    }));
   };
 
   // Todas o ninguna (batch atómico)
@@ -45,18 +46,18 @@ export function useMeals(uid, date) {
         name, calories, protein, carbs, fats, slot, date, createdAt
       });
     });
-    await batch.commit();
+    await settle(batch.commit());
   };
 
   // Nunca toca date ni createdAt (las reglas lo exigen)
   const updateMeal = async (id, { name, calories, protein, carbs, fats, slot }) => {
     if (!uid) return;
-    await updateDoc(doc(db, 'users', uid, 'meals', id), { name, calories, protein, carbs, fats, slot });
+    await settle(updateDoc(doc(db, 'users', uid, 'meals', id), { name, calories, protein, carbs, fats, slot }));
   };
 
   const deleteMeal = async (id) => {
     if (!uid) return;
-    await deleteDoc(doc(db, 'users', uid, 'meals', id));
+    await settle(deleteDoc(doc(db, 'users', uid, 'meals', id)));
   };
 
   const loading = data.date !== date;

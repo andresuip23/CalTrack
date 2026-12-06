@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { settle } from '../lib/write';
 
 export const DEFAULT_MEAL_SLOTS = [
   { id: 'breakfast', name: 'Desayuno' },
@@ -50,37 +51,37 @@ export function useUserSettings(uid) {
 
   const updateSettings = async (newGoals, newWeight, todayStr) => {
     if (!uid) return;
-    await setDoc(
+    await settle(setDoc(
       doc(db, 'users', uid, 'settings', 'profile'),
       { goals: newGoals, weight: newWeight },
       { merge: true }
-    );
+    ));
 
     if (todayStr) {
-      await setDoc(
+      await settle(setDoc(
         doc(db, 'users', uid, 'daily_summaries', todayStr),
         { date: todayStr, weight: newWeight },
         { merge: true }
-      );
+      ));
     }
   };
 
   const updateMealSlots = async (slots) => {
     if (!uid) return;
-    await setDoc(
+    await settle(setDoc(
       doc(db, 'users', uid, 'settings', 'profile'),
       { mealSlots: slots },
       { merge: true }
-    );
+    ));
   };
 
   const updateExerciseCredit = async (credit) => {
     if (!uid) return;
-    await setDoc(
+    await settle(setDoc(
       doc(db, 'users', uid, 'settings', 'profile'),
       { exerciseCredit: credit },
       { merge: true }
-    );
+    ));
   };
 
   return {

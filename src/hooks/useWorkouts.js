@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { collection, addDoc, deleteDoc, doc, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
+import { settle } from '../lib/write';
 
 export function useWorkouts(uid, date) {
   const [data, setData] = useState({ date: null, list: [] });
@@ -31,16 +32,16 @@ export function useWorkouts(uid, date) {
 
   const addWorkout = async (data) => {
     if (!uid) return;
-    return await addDoc(collection(db, 'users', uid, 'workouts'), {
+    await settle(addDoc(collection(db, 'users', uid, 'workouts'), {
       ...data,
       date: date,
       createdAt: new Date(),
-    });
+    }));
   };
 
   const deleteWorkout = async (id) => {
     if (!uid) return;
-    await deleteDoc(doc(db, 'users', uid, 'workouts', id));
+    await settle(deleteDoc(doc(db, 'users', uid, 'workouts', id)));
   };
 
   const loading = data.date !== date;
