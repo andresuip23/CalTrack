@@ -66,7 +66,7 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 - 1d. Tiempo de comida automático por hora (según historial; fallback primer tiempo).
 
 **Fase 2 — rediseño B + "Añadir" único**
-- Sistema visual (tokens en `index.css` con `@theme` de Tailwind, tipografía), layout responsive.
+- ~~Sistema visual + layout responsive~~ (2a). Tokens en `src/index.css` (`bg surface line fg mute accent danger`, utilities `num`, `field-label`); primitivas `ui/` (Button, Card=sección plana, Input/Select, ProgressBar, Chip, Alert). Usar tokens, nunca hex sueltos.
 - Un solo flujo Añadir: busca en presets + recientes + USDA/Open Food Facts; número solo = kcal rápidas; porciones ×0.5/×1.5/×2 en presets.
 
 **Fase 3 — rapidez extra**
@@ -75,8 +75,8 @@ Tareas 1–6 y B hechas (ver registro). Pendiente:
 - Open Food Facts (búsqueda en español) + código de barras (`BarcodeDetector`: Chrome Android sí, Safari iOS no).
 
 **Deuda (después de fases)**
-- Lint en verde (`import React` sin uso, `react-refresh` en `AppContext`/`WorkoutCard`, deps del efecto resumen).
-- Gráfica compara con meta base, no efectiva; código muerto (`MealList.jsx`, `App.css`, `src/assets/*`); helpers `r1/fmt` duplicados; `index.html` `lang="es"` + título; README real.
+- Lint: quedan 4 (`AppContext.jsx`: import React, deps del efecto resumen, react-refresh; `WorkoutCard.jsx` export `WORKOUT_TYPES`).
+- Gráfica compara con meta base, no efectiva; helpers `r1/fmt` duplicados; README real.
 - Riesgo: si `handleAddMeal` rechaza tras escribir, reintentar puede duplicar.
 
 Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
@@ -94,5 +94,6 @@ Fuera de alcance (decidido): foto con IA, social, metas avanzadas.
 | B | Validación cliente = reglas (límites en `MealForm.jsx` exportados) | hecho | 8eb9f19 |
 | 1a-1b | Navegar 7 días + editar comida (reglas: update meals) | hecho | 65637ea |
 | 1c-1d | Recientes + tiempo de comida automático | hecho | 0201643 |
+| 2a | Rediseño B + layout responsive (sin verificación visual aún) | hecho | fc6ec22 |
 
 Notas tareas 1-5: no probadas en navegador. Riesgo abierto: si `handleAddMeal` rechaza tras escribir en Firestore, reintentar puede duplicar la comida.
